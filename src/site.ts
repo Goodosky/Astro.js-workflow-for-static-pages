@@ -12,7 +12,10 @@ export type NavItem =
   /** Megamenu: dropdown with titled columns of links */
   | { label: string; columns: { title: string; links: NavLink[] }[] };
 
-/** Header navigation. The link to the current page gets aria-current="page" and is highlighted. */
+/**
+ * Header navigation. The link to the current page gets aria-current="page" and is highlighted.
+ * Internal hrefs end with "/" (e.g. "/oferta/"), matching `trailingSlash: "always"` in astro.config.mjs.
+ */
 const nav: NavItem[] = [
   {
     label: "Megamenu",
@@ -20,38 +23,38 @@ const nav: NavItem[] = [
       {
         title: "Category1",
         links: [
-          { label: "CollapseLink1", href: "/collapselink1" },
-          { label: "CollapseLink2", href: "/collapselink2" },
-          { label: "CollapseLink3", href: "/collapselink3" },
+          { label: "CollapseLink1", href: "/collapselink1/" },
+          { label: "CollapseLink2", href: "/collapselink2/" },
+          { label: "CollapseLink3", href: "/collapselink3/" },
         ],
       },
       {
         title: "Category2",
         links: [
-          { label: "CollapseLink1", href: "/collapselink1" },
-          { label: "CollapseLink2", href: "/collapselink2" },
+          { label: "CollapseLink1", href: "/collapselink1/" },
+          { label: "CollapseLink2", href: "/collapselink2/" },
         ],
       },
       {
         title: "Category3",
         links: [
-          { label: "CollapseLink1", href: "/collapselink1" },
-          { label: "CollapseLink2", href: "/collapselink2" },
+          { label: "CollapseLink1", href: "/collapselink1/" },
+          { label: "CollapseLink2", href: "/collapselink2/" },
         ],
       },
     ],
   },
-  { label: "Link1", href: "/link1" },
-  { label: "Link2", href: "/link2" },
+  { label: "Link1", href: "/link1/" },
+  { label: "Link2", href: "/link2/" },
   {
     label: "NavCollapse",
     links: [
-      { label: "CollapseLink1", href: "/collapselink1" },
-      { label: "CollapseLink2", href: "/collapselink2" },
-      { label: "CollapseLink3", href: "/collapselink3" },
+      { label: "CollapseLink1", href: "/collapselink1/" },
+      { label: "CollapseLink2", href: "/collapselink2/" },
+      { label: "CollapseLink3", href: "/collapselink3/" },
     ],
   },
-  { label: "Kontakt", href: "/contact" },
+  { label: "Kontakt", href: "/contact/" },
 ];
 
 export const site = {

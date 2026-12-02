@@ -74,6 +74,12 @@ The sitemap (`/sitemap-index.xml`) and `/robots.txt` are generated at build time
 
 Every page also gets [structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) (JSON-LD) describing the business: `site.businessType`, name, contact details, address and social profiles from `src/site.ts`.
 
+### URLs
+
+Every page has one address ending with a slash, e.g. `/oferta/` (`trailingSlash: "always"` in `astro.config.mjs`), used by the canonical link and the sitemap. Write internal links the same way (`href="/oferta/"`); in `npm run dev`, `/oferta` without the slash shows a 404 so mistakes are easy to spot.
+
+Pages build as `dist/oferta/index.html` (`build.format: "directory"`), which every host serves at `/oferta/` with no setup, and redirects `/oferta` to it on its own (Apache, LiteSpeed, nginx, Netlify, Cloudflare Pages, Vercel).
+
 ### Faster navigation
 
 Both are set up in the layout and `global.css`, need no JavaScript, and are ignored by browsers that don't support them:
