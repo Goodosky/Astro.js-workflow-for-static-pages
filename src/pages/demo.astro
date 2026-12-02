@@ -1,12 +1,16 @@
 ---
+import { Picture } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import BackgroundImage from "@components/BackgroundImage.astro";
 import Collapse from "@components/Collapse.astro";
 import Lightbox from "@components/Lightbox.astro";
+import Modal from "@components/Modal.astro";
 import Offcanvas from "@components/Offcanvas.astro";
 import Slider from "@components/Slider.astro";
 import Layout from "@layouts/Layout.astro";
 import Slide from "@partials/Slide.astro";
-import { Icon } from "astro-icon";
-import { BackgroundPicture, Picture } from "astro-imagetools/components";
+import bgImg from "@images/bg-img.jpg";
+import demoImg from "@images/demo-img.jpg";
 ---
 
 <Layout title="Site title" description="Site description">
@@ -37,7 +41,7 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
   <!-- Icons -->
   <section class="container py-4 lg:py-8">
     <h2>Icons:</h2>
-    <div class="flex gap-2 text-secondary [&_svg]:w-16 hover:[&_svg]:text-dark">
+    <div class="flex gap-2 text-secondary [&_svg]:size-16 [&_svg:hover]:text-dark">
       <Icon name="mdi:facebook" />
       <Icon name="mdi:twitter" />
       <Icon name="mdi:instagram" />
@@ -75,12 +79,23 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
     </Collapse>
   </section>
 
+  <!-- Modal -->
+  <section class="container py-4 lg:py-8">
+    <h2>Modal:</h2>
+    <Modal title="Modal title">
+      <p>
+        Native &lt;dialog&gt;: Esc, click outside, focus trap and scroll lock work out of the box.
+      </p>
+      <Collapse title="Collapse inside modal">Nested content</Collapse>
+    </Modal>
+  </section>
+
   <!-- Offcanvas -->
   <section class="container py-4 lg:py-8">
     <h2>Offcanvas:</h2>
     <Offcanvas title="Sidebar header" breakpoint="lg">
       <!-- Toggler (visible only up to breakpoint size)-->
-      <div slot="toggler" class="btn-primary">Sidebar toggler</div>
+      <span slot="toggler" class="btn-primary">Sidebar toggler</span>
 
       <!-- Sidebar content (it will be normal list on devices larger than value of "breakpoint" attribute) -->
       <div>
@@ -150,12 +165,12 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
   <!-- Responsive images -->
   <section class="container">
     <h2 class="mt-16 mb-8">Responsive images:</h2>
-    <code class="block mb-3"
-      >{'<Picture src="/src/assets/images/demo-img.jpg" alt="" />'}</code
-    >
-    <div class="grid grid-cols-2 gap-10">
-      <Picture src="/src/assets/images/demo-img.jpg" alt="" />
-      <Picture src="/src/assets/images/demo-img.jpg" alt="" />
+    <code class="block mb-3">
+      {'<Picture src={demoImg} alt="" formats={["avif", "webp"]} sizes="(min-width: 640px) 50vw, 100vw" />'}
+    </code>
+    <div class="grid gap-10 sm:grid-cols-2">
+      <Picture src={demoImg} alt="" formats={["avif", "webp"]} sizes="(min-width: 640px) 50vw, 100vw" />
+      <Picture src={demoImg} alt="" formats={["avif", "webp"]} sizes="(min-width: 640px) 50vw, 100vw" />
     </div>
   </section>
 
@@ -163,38 +178,26 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
   <section class="container">
     <h2 class="mt-16 mb-8">Lightbox:</h2>
     <code class="block mb-3">
-      {
-        '<Lightbox src="/src/assets/images/demo-img.jpg" alt="" gallery="gallery_name" />'
-      }
+      {'<Lightbox src={demoImg} alt="" gallery="gallery_name" />'}
     </code>
-    <div class="grid grid-cols-2 gap-10">
-      <Lightbox
-        src="/src/assets/images/demo-img.jpg"
-        alt=""
-        gallery="gallery_name"
-      />
-      <Lightbox
-        src="/src/assets/images/demo-img.jpg"
-        alt=""
-        gallery="gallery_name"
-      />
+    <div class="grid gap-10 sm:grid-cols-2">
+      <Lightbox src={demoImg} alt="" gallery="gallery_name" sizes="(min-width: 640px) 50vw, 100vw" />
+      <Lightbox src={bgImg} alt="" gallery="gallery_name" sizes="(min-width: 640px) 50vw, 100vw" />
     </div>
   </section>
 
   <!-- Background image -->
-  <BackgroundPicture src="/src/assets/images/bg-img.jpg">
-    <div class="container py-10 mt-16 dark relative">
+  <BackgroundImage src={bgImg} overlay class="mt-16">
+    <div class="container py-10 dark">
       <h2>Background image</h2>
-      <code class="block mb-3"
-        >{'<BackgroundPicture src="/src/assets/images/bg-img.jpg">'}</code
-      >
+      <code class="block mb-3">{'<BackgroundImage src={bgImg} overlay>'}</code>
       <p class="max-w-[900px]">
-        Use BackgroundPicture coomponent. Lorem ipsum dolor sit amet consectetur
+        Use the BackgroundImage component. Lorem ipsum dolor sit amet consectetur
         adipisicing elit. Rem distinctio perspiciatis hic error nesciunt libero
         ab asperiores odio delectus nostrum id vero deleniti beatae alias earum
         vel laboriosam, sapiente obcaecati nam, laudantium porro unde fugit.
         Dignissimos atque beatae eligendi.
       </p>
     </div>
-  </BackgroundPicture>
+  </BackgroundImage>
 </Layout>

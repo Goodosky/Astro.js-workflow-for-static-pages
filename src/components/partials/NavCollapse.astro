@@ -1,73 +1,89 @@
 ---
-import { Icon } from "astro-icon";
+/**
+ * Nav dropdown / megamenu item. Must be placed inside a <ul>.
+ * Mobile: accordion (native <details>, one open at a time).
+ * Desktop (from `breakpoint`): opens on hover, click and keyboard; closes on Esc / click outside.
+ */
+import { Icon } from "astro-icon/components";
+import { breakpoints, type Breakpoint } from "@lib/breakpoints";
 
 interface Props {
   title: string;
-  breakpoint?: "md" | "lg" | "xl" | "2xl";
+  breakpoint?: Breakpoint;
+  /** Extra classes for the dropdown panel (e.g. to reposition a wide megamenu). */
   class?: string;
-  grid?: boolean;
-  cols?: 1 | 2 | 3;
 }
 
-const {
-  title,
-  breakpoint = "lg",
-  class: className,
-  grid = true,
-  cols = 1,
-} = Astro.props;
+const { title, breakpoint = "lg", class: className } = Astro.props;
 
-// Draw random string and assign as id
-const id = (Math.random() + 1).toString(36).substring(7);
+// Full class names, so Tailwind can find them in the source.
+const dropdownFrom = {
+  md: "md:absolute md:top-full md:-left-7 md:z-10 md:*:shadow-2xl md:*:w-max md:*:px-7 md:*:py-5",
+  lg: "lg:absolute lg:top-full lg:-left-7 lg:z-10 lg:*:shadow-2xl lg:*:w-max lg:*:px-7 lg:*:py-5",
+  xl: "xl:absolute xl:top-full xl:-left-7 xl:z-10 xl:*:shadow-2xl xl:*:w-max xl:*:px-7 xl:*:py-5",
+  "2xl": "2xl:absolute 2xl:top-full 2xl:-left-7 2xl:z-10 2xl:*:shadow-2xl 2xl:*:w-max 2xl:*:px-7 2xl:*:py-5",
+}[breakpoint];
 ---
 
-<li class="relative group">
-  <a
-    class="flex justify-between items-center gap-x-1 w-full after:hidden [&_svg]:aria-expanded:-rotate-180 group-hover:text-dark"
-    data-target={id}
-    data-toggle="collapse"
-    aria-expanded="false"
-    aria-controls={id}
-    role="button"
-  >
-    {title}
-    <Icon
-      name="iconoir:nav-arrow-down"
-      class="w-6 transition-transform duration-300 lg:w-5 collapse-icon lg:group-hover:-rotate-180"
-    />
-  </a>
+<li class="relative">
+  <details name="nav-collapse" class="group" data-nav-collapse={`(width >= ${breakpoints[breakpoint]})`}>
+    <summary class="flex items-center justify-between w-full list-none gap-x-1 [&::-webkit-details-marker]:hidden">
+      {title}
+      <Icon
+        name="iconoir:nav-arrow-down"
+        class="w-6 transition-transform duration-300 lg:w-5 group-open:-rotate-180"
+      />
+    </summary>
 
-  <div
-    id={id}
-    class={`h-0 overflow-hidden transition-all ${breakpoint}:NavCollapse-content-desktop ${className}`}
-    data-accordion="navCollapse"
-  >
-    <ul
-      class={`${grid && "grid"} ${
-        breakpoint + ":grid-cols-" + cols
-      } p-2 gap-y-3 gap-x-8 [&_li]:whitespace-nowrap mt-3 border border-zinc-300 rounded bg-white list-outside marker:[&_li]:content-['▸__'] max-lg:[&_li]:ml-2 marker:[&_li]:text-primary [&_a]:!text-[15px]`}
-    >
-      <slot />
-    </ul>
-  </div>
+    <div class:list={[dropdownFrom, className]}>
+      <ul
+        class="grid p-2 mt-3 bg-white border rounded-sm border-zinc-300 gap-y-3 gap-x-8 *:whitespace-nowrap list-outside marker:[&_li]:content-['▸__'] marker:[&_li]:text-primary max-lg:[&_li]:ml-2 [&_a]:text-[15px]!"
+      >
+        <slot />
+      </ul>
+    </div>
+  </details>
 </li>
 
 <style>
-  @tailwind components;
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
 
-  @layer components {
-    .NavCollapse-content-desktop {
-      @apply group-hover:h-auto absolute top-full -left-7;
-    }
-
-    .NavCollapse-content-desktop ul {
-      @apply shadow-2xl w-max px-7 py-5;
-    }
+  details[open]::details-content {
+    block-size: auto;
   }
 </style>
 
-<!-- List of dynamic classes (Tailwind won't purge them): -->
-<!-- md:NavCollapse-content-desktop lg:NavCollapse-content-desktop xl:NavCollapse-content-desktop 2xl:NavCollapse-content-desktop -->
-<!-- md:grid-cols-1  lg:grid-cols-1 -->
-<!-- md:grid-cols-2  lg:grid-cols-2 -->
-<!-- md:grid-cols-3  lg:grid-cols-3 -->
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>("details[data-nav-collapse]");
+
+  for (const menu of menus) {
+    const desktop = matchMedia(menu.dataset.navCollapse!);
+    const isDesktopMouse = (e: PointerEvent) => desktop.matches && e.pointerType === "mouse";
+
+    menu.addEventListener("pointerenter", (e) => isDesktopMouse(e) && (menu.open = true));
+    menu.addEventListener("pointerleave", (e) => isDesktopMouse(e) && (menu.open = false));
+    // With a mouse on desktop, hover controls it; don't let a click close it under the cursor.
+    menu.querySelector("summary")!.addEventListener("click", (e) => {
+      if (e instanceof PointerEvent && isDesktopMouse(e)) e.preventDefault();
+    });
+  }
+
+  // Close on click outside / Escape.
+  document.addEventListener("click", ({ target }) => {
+    for (const menu of menus) if (menu.open && !menu.contains(target as Node)) menu.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    for (const menu of menus) {
+      if (!menu.open) continue;
+      menu.open = false;
+      menu.querySelector("summary")!.focus();
+    }
+  });
+</script>

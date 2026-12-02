@@ -1,71 +1,78 @@
 ---
-import { Icon } from "astro-icon";
+/**
+ * Below `breakpoint`: a toggler button opens a slide-in panel.
+ * From `breakpoint` up: the toggler disappears and the content renders inline.
+ *
+ * Built on the native Popover API (popovertarget): top layer, Esc and
+ * click-outside to close, focus return. All without our JS.
+ */
+import { Icon } from "astro-icon/components";
+import { uid } from "@lib/uid";
+import { breakpoints, type Breakpoint } from "@lib/breakpoints";
 
 interface Props {
   title: string;
-  breakpoint?: "md" | "lg" | "xl" | "2xl";
+  breakpoint?: Breakpoint;
+  id?: string;
 }
 
-const { title, breakpoint = "lg" } = Astro.props;
+const { title, breakpoint = "lg", id = uid("offcanvas") } = Astro.props;
 
-// Draw random string and assign as id
-const id = (Math.random() + 1).toString(36).substring(7);
+// Full class names, so Tailwind can find them in the source.
+const hiddenFrom = { md: "md:hidden", lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden" }[breakpoint];
+const staticFrom = {
+  md: "md:offcanvas-static",
+  lg: "lg:offcanvas-static",
+  xl: "xl:offcanvas-static",
+  "2xl": "2xl:offcanvas-static",
+}[breakpoint];
 ---
 
-<button
-  class={`${breakpoint}:hidden block`}
-  data-target={id}
-  data-toggle="sidebar"
-  aria-label="Przełącz menu"
->
+<button type="button" class={hiddenFrom} popovertarget={id} aria-label="Przełącz menu">
   <slot name="toggler">
-    <!-- Default toggler -->
-    <div slot="toggler" class="p-2 space-y-2">
+    <span class="block p-2 space-y-2">
       <span class="block w-8 h-0.5 bg-dark"></span>
       <span class="block w-8 h-0.5 bg-dark"></span>
       <span class="block w-8 h-0.5 bg-dark"></span>
-    </div>
+    </span>
   </slot>
 </button>
 
-<section
+<div
   id={id}
-  class={`max-${breakpoint}:sidebar translate-x-full ${breakpoint}:translate-x-0`}
-  tabindex="-1"
+  popover
+  data-offcanvas={`(width >= ${breakpoints[breakpoint]})`}
+  class:list={[
+    "hidden open:flex flex-col fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-full overflow-y-auto bg-white px-5 shadow-2xl",
+    "translate-x-full open:translate-x-0 starting:open:translate-x-full transition-[translate,display,overlay] duration-300 transition-discrete",
+    "backdrop:bg-neutral-900/50",
+    staticFrom,
+  ]}
 >
-  <!-- Sidebar header -->
-  <div
-    class={`${breakpoint}:hidden flex justify-between items-center pt-4 pb-3 mb-5 border-b-[1px]`}
-  >
-    <!-- Header -->
-    <h4 class="w-full mb-0 text-2xl">{title}</h4>
+  <div class:list={["flex justify-between items-center pt-4 pb-3 mb-5 border-b border-neutral-200", hiddenFrom]}>
+    <span class="text-2xl font-bold text-header font-header">{title}</span>
 
-    <!-- Close btn -->
     <button
-      data-target={id}
-      data-toggle="sidebar"
-      class="rounded w-9 h-9 text-zinc-700 bg-zinc-100"
+      type="button"
+      popovertarget={id}
+      popovertargetaction="hide"
+      autofocus
+      class="rounded-sm size-9 shrink-0 flex-center text-zinc-700 bg-zinc-100"
       aria-label="Zamknij"
     >
-      <Icon name="ion:close-outline" />
+      <Icon name="ion:close-outline" class="size-7" />
     </button>
   </div>
-  <div>
-    <slot />
-  </div>
-</section>
 
-<style>
-  @tailwind components;
+  <slot />
+</div>
 
-  @layer components {
-    .sidebar {
-      @apply fixed top-0 right-0 z-30 flex flex-col h-screen overflow-y-auto transition bg-white px-5 min-w-[20rem] max-w-full w-80;
-    }
+<script>
+  // Close an open offcanvas when the viewport grows past its breakpoint.
+  for (const panel of document.querySelectorAll<HTMLElement>("[data-offcanvas]")) {
+    const desktop = matchMedia(panel.dataset.offcanvas!);
+    desktop.addEventListener("change", () => {
+      if (desktop.matches && panel.matches(":popover-open")) panel.hidePopover();
+    });
   }
-</style>
-
-<!-- List of dynamic classes (Tailwind won't purge them): -->
-<!-- max-md:sidebar max-lg:sidebar max-xl:sidebar max-2xl:sidebar -->
-<!-- md:translate-x-0 lg:translate-x-0 xl:translate-x-0 2xl:translate-x-0 -->
-<!-- md:hidden lg:hidden xl:hidden 2xl:hidden -->
+</script>

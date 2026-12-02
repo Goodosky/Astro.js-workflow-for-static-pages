@@ -1,48 +1,35 @@
 ---
-import { Picture } from "astro-imagetools/components";
-import sizeOf from "image-size";
+/**
+ * Responsive thumbnail that opens the full-size image in GLightbox.
+ * Same `gallery` = images you can swipe between.
+ */
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { HTMLAttributes } from "astro/types";
 import "glightbox/dist/css/glightbox.css";
 
-export function getLocalImageSize(src) {
-  const computedSrc = src.slice(1); // slice to remove the leading slash
-  const dimensions = sizeOf(computedSrc);
-  if (!dimensions || !dimensions.width || !dimensions.height) {
-    throw new Error(`Failed to get dimensions for local image: ${computedSrc}`);
-  }
-  return {
-    width: dimensions.width,
-    height: dimensions.height,
-  };
-}
-
-export function getImageHref(src) {
-  const parts = src.replace("/src/assets/images", "/assets").split("."); // slice to remove the leading slash
-  const { width } = getLocalImageSize(src);
-
-  if (parts[1] == "jpg") {
-    parts[1] = "jpeg";
-  }
-
-  return parts[0] + "@" + width + "w." + parts[1];
-}
-
-interface Props {
-  src: string;
+interface Props extends Omit<HTMLAttributes<"img">, "src" | "width" | "height"> {
+  src: ImageMetadata;
+  alt: string;
   gallery?: string;
-  alt?: string;
+  /** Rendered size hint for srcset, e.g. "(min-width: 1024px) 50vw, 100vw". */
+  sizes?: string;
 }
 
-const { src, gallery, alt = "" } = Astro.props;
+const { src, alt, gallery, ...attrs } = Astro.props;
+
+// Optimized full-size version for the lightbox (max 2560px wide).
+const full = await getImage({ src, width: Math.min(src.width, 2560), format: "webp", quality: "high" });
 ---
 
-<a href={getImageHref(src)} class="glightbox" data-gallery={gallery}>
-  <Picture src={src} alt={alt} />
+<a href={full.src} class="glightbox" data-gallery={gallery} data-description={alt || undefined}>
+  <Image src={src} alt={alt} {...attrs} />
 </a>
 
 <script>
   import GLightbox from "glightbox";
 
-  const lightbox = GLightbox({
+  GLightbox({
     touchNavigation: true,
     loop: true,
     selector: ".glightbox",

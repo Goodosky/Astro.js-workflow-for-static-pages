@@ -1,37 +1,41 @@
 ---
-import { Icon } from "astro-icon";
-import "@splidejs/splide/css/core";
+/**
+ * Splide slider. Options: https://splidejs.com/guides/options/
+ * Splide JS/CSS is only bundled on pages that use this component.
+ */
+import type { Options } from "@splidejs/splide";
+import "@splidejs/splide/dist/css/splide-core.min.css";
 
 interface Props {
-  options?: Record<string, unknown>;
+  options?: Options;
   class?: string;
+  label?: string;
 }
 
-const { options, class: className = false } = Astro.props;
-const optionsString = JSON.stringify(options);
+const { options = {}, class: className, label = "Karuzela" } = Astro.props;
 ---
 
-<section class:list={["splide", className]} aria-label="Karuzela" data-splide={optionsString}>
-  <slot name="before-slides" />
+<splide-slider class="block">
+  <section class:list={["splide", className]} aria-label={label} data-splide={JSON.stringify(options)}>
+    <slot name="before-slides" />
 
-  <!-- Slides -->
-  <div class="splide__track">
-    <ul class="splide__list">
-      <slot />
-    </ul>
-  </div>
-  <!-- END Slides -->
+    <div class="splide__track">
+      <ul class="splide__list">
+        <slot />
+      </ul>
+    </div>
 
-  <!-- Pagination  -->
-  <!-- You can edit dots style using Splide.defaults.classes.page option  -->
-  <ul class="pt-1 pb-5 space-x-1 splide__pagination"></ul>
+    <!-- Dots: style them with the `classes.page` option below -->
+    <ul class="pt-1 pb-5 space-x-1 splide__pagination"></ul>
 
-  <slot name="after-slides" />
-</section>
+    <slot name="after-slides" />
+  </section>
+</splide-slider>
 
 <script>
   import Splide from "@splidejs/splide";
 
+  // Defaults for every slider on the site; per-slider `options` override them.
   Splide.defaults = {
     type: "loop",
     perPage: 1,
@@ -46,30 +50,30 @@ const optionsString = JSON.stringify(options);
         arrows: false,
         pagination: true,
       },
-      // md: 768px
-      // lg: 1024px
-      // xl: 1280px
-      // 2xl: 1536px
     },
-
     classes: {
       // Default navigation (arrows)
       arrow:
-        "splide__arrow absolute p-1.5 -translate-y-1/2 rounded-full text-dark hover:bg-zinc-100 top-1/2 [&>svg]:w-6 [&>svg]:h-6",
+        "splide__arrow absolute p-1.5 -translate-y-1/2 rounded-full text-dark hover:bg-zinc-100 top-1/2 [&>svg]:size-6",
       prev: "splide__arrow--prev -left-10 rotate-180",
       next: "splide__arrow--next -right-10",
-
-      // Default navigation (classes for dots only)
-      // if you want to edit pagination container go up to ul.splide__pagination
-      page: "splide__pagination__page w-2 h-2 bg-zinc-200 rounded-full [&.is-active]:bg-dark",
+      // Dots
+      page: "splide__pagination__page size-2 bg-zinc-200 rounded-full [&.is-active]:bg-dark",
     },
   };
 
-  window.addEventListener("DOMContentLoaded", function () {
-    let elms = document.getElementsByClassName("splide");
+  // A custom element mounts itself whenever it appears in the DOM — no global querySelectorAll needed.
+  class SplideSlider extends HTMLElement {
+    splide?: Splide;
 
-    for (let i = 0; i < elms.length; i++) {
-      new Splide(elms[i] as HTMLElement).mount();
+    connectedCallback() {
+      this.splide = new Splide(this.querySelector<HTMLElement>(".splide")!).mount();
     }
-  });
+
+    disconnectedCallback() {
+      this.splide?.destroy();
+    }
+  }
+
+  customElements.define("splide-slider", SplideSlider);
 </script>

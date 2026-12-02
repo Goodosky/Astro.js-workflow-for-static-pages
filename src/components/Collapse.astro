@@ -1,37 +1,52 @@
 ---
-import { Icon } from "astro-icon";
+/**
+ * Zero-JS collapse built on native <details>/<summary>.
+ * Same `group` = exclusive accordion (only one open), via the native `name` attribute.
+ * Open/close is animated where the browser supports `interpolate-size`; elsewhere it opens instantly.
+ */
+import { Icon } from "astro-icon/components";
+import type { HTMLAttributes } from "astro/types";
 
-interface Props {
+interface Props extends HTMLAttributes<"details"> {
   title: string;
   group?: string;
   expanded?: boolean;
 }
 
-const { title, group, expanded = false } = Astro.props;
-
-// Draw random string and assign as id
-const id = (Math.random() + 1).toString(36).substring(7);
+const { title, group, expanded = false, class: className, ...attrs } = Astro.props;
 ---
 
-<div class="w-full mb-5 border shadow-sm lg:max-w-xl border-primary">
-  <button
-    class="flex items-center justify-between w-full px-4 py-3 bg-primary gap-x-3 text-start sm:py-4 sm:gap-x-4"
-    data-target={id}
-    data-toggle="collapse"
-    aria-expanded={expanded}
-    aria-controls={id}>
-    <h2 class="w-full mb-0 text-base text-white sm:text-xl">{title}</h2>
+<details
+  name={group}
+  open={expanded}
+  class:list={["group w-full mb-5 border shadow-xs lg:max-w-xl border-primary", className]}
+  {...attrs}
+>
+  <summary
+    class="flex items-center justify-between w-full px-4 py-3 list-none bg-primary gap-x-3 sm:py-4 sm:gap-x-4 [&::-webkit-details-marker]:hidden"
+  >
+    <span class="text-base font-bold text-white font-header sm:text-xl">{title}</span>
     <Icon
       name="ic:round-keyboard-arrow-down"
-      class={`${
-        expanded && "rotate-180"
-      } text-dark w-9 transition-transform duration-300 arrow-collapsee collapse-icon`}
+      class="transition-transform duration-300 text-dark size-9 shrink-0 group-open:rotate-180"
     />
-  </button>
+  </summary>
 
-  <div id={id} class={`${expanded ? "" : "h-0"} overflow-hidden transition-all`} data-accordion={group}>
-    <div class="px-5 py-3">
-      <slot class="text-primary" />
-    </div>
+  <div class="px-5 py-3">
+    <slot />
   </div>
-</div>
+</details>
+
+<style>
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+</style>

@@ -1,44 +1,51 @@
 ---
-import { Icon } from "astro-icon";
+/**
+ * Modal built on native <dialog>: focus trap, Esc to close, inert page behind,
+ * top layer and ::backdrop all come from the browser. Opening/closing uses
+ * Invoker Commands (commandfor/command), so it works without our JS.
+ */
+import { Icon } from "astro-icon/components";
+import { uid } from "@lib/uid";
 
 interface Props {
   title: string;
+  id?: string;
 }
 
-const { title } = Astro.props;
-
-// Draw random string and assign as id
-const id = (Math.random() + 1).toString(36).substring(7);
+const { title, id = uid("modal") } = Astro.props;
 ---
 
-<button data-target={id} data-toggle="modal" aria-label="Przełącz menu">
+<button type="button" commandfor={id} command="show-modal">
   <slot name="toggler">
-    <!-- Default toggler -->
-    <div slot="toggler" class="p-2 space-y-2">
-      <span class="block w-8 h-0.5 bg-dark"></span>
-      <span class="block w-8 h-0.5 bg-dark"></span>
-      <span class="block w-8 h-0.5 bg-dark"></span>
-    </div>
+    <span class="btn-primary">{title}</span>
   </slot>
 </button>
 
-<section id={id} tabindex="-1" class="hidden transition-opacity !fixed" data-modal={id}>
-  <div class="bg-white z-50 w-[min(90%,800px)] h-auto inset-center !fixed max-h-[95%] overflow-y-auto">
-    <div class="flex items-center bg-dark p-4 dark">
-      <!-- Header -->
-      <h4 class="w-full mb-0 text-2xl">{title}</h4>
+<dialog
+  id={id}
+  closedby="any"
+  aria-labelledby={`${id}-title`}
+  class="m-auto w-[min(90%,800px)] max-h-[95dvh] bg-white overflow-y-auto opacity-0 scale-95 transition-[opacity,scale,display,overlay] duration-200 transition-discrete open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 backdrop:bg-neutral-900/50"
+>
+  <div class="flex items-center p-4 bg-dark dark">
+    <h2 id={`${id}-title`} class="w-full mb-0 text-2xl">{title}</h2>
 
-      <!-- Close btn -->
-      <button
-        data-target={id}
-        data-toggle="modal"
-        class="rounded w-9 h-9 text-zinc-700 bg-zinc-100"
-        aria-label="Zamknij">
-        <Icon name="ion:close-outline" />
-      </button>
-    </div>
-    <div class="p-4">
-      <slot />
-    </div>
+    <button
+      type="button"
+      commandfor={id}
+      command="close"
+      class="rounded-sm size-9 shrink-0 flex-center text-zinc-700 bg-zinc-100"
+      aria-label="Zamknij"
+    >
+      <Icon name="ion:close-outline" class="size-7" />
+    </button>
   </div>
-</section>
+
+  <div class="p-4">
+    <slot />
+  </div>
+</dialog>
+
+<script>
+  import "@scripts/dialog";
+</script>

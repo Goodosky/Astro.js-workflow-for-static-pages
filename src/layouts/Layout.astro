@@ -1,12 +1,11 @@
 ---
-import "@fontsource/manrope/400.css";
-import "@fontsource/manrope/700.css";
-import "@styles/base.css";
+import { Font } from "astro:assets";
+import "@styles/global.css";
 
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 
-export interface Props {
+interface Props {
   title: string;
   description?: string;
 }
@@ -18,24 +17,20 @@ const { title, description } = Astro.props;
 <html lang="pl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    {description && <meta name="description" content={description} />}
+    <Font cssVariable="--font-manrope" preload />
   </head>
 
   <body>
-    <!-- Header -->
     <Header />
 
-    <!-- Content -->
-    <main class="antialiased">
+    <main>
       <slot />
     </main>
 
-    <!-- Footer -->
     <Footer />
-
-    <script src="@scripts/script.js"></script>
   </body>
 </html>

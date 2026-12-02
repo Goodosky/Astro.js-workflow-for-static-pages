@@ -1,3 +1,7 @@
+/* Styles for the "HTML Forms" WordPress plugin. Import where needed:
+   import "@styles/hf-form.css"; */
+@reference "./global.css";
+
 .hf-message {
   @apply block mt-5 text-base px-3 py-1;
 }
@@ -16,7 +20,7 @@
 
 .hf-form input,
 .hf-form textarea {
-  @apply w-full bg-light p-3 border;
+  @apply w-full bg-light p-3 border border-neutral-200;
 }
 
 .hf-form textarea {
@@ -36,5 +40,5 @@
 }
 
 .hf-form .checkbox input:checked + .check:before {
-  @apply content-[''] h-2 w-4 rounded-sm border-b-4 border-l-4 border-white -rotate-45 absolute left-1.5 top-2 block z-50;
+  @apply content-[''] h-2 w-4 rounded-xs border-b-4 border-l-4 border-white -rotate-45 absolute left-1.5 top-2 block z-50;
 }
