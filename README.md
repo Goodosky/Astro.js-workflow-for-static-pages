@@ -153,7 +153,12 @@ Put it inside the nav `<ul>`. On mobile it is an accordion. On desktop it opens 
 
 ### Slider
 
-[Splide](https://splidejs.com/). Customize with the `options` prop ([available options](https://splidejs.com/guides/options/)). Site-wide defaults are in `Splide.defaults` in `Slider.astro`.
+[Embla Carousel](https://www.embla-carousel.com/). Embla is headless: the arrows, dots and ARIA live in `Slider.astro`.
+
+- `perView`: slides visible at once from `sm` up (one below `sm`). Default `1`.
+- `gap`: space between slides in px. Default `25`.
+- `arrows` / `dots`: built-in controls. Arrows show from `sm` up, dots below it. Both default `true`.
+- `options`: [Embla options](https://www.embla-carousel.com/api/options/) (`loop`, `align`, `slidesToScroll`, `breakpoints`…). Site-wide defaults are in `defaults` in `Slider.astro`.
 
 ```astro
 ---
@@ -161,14 +166,15 @@ import Slider from "@components/Slider.astro";
 import Slide from "@partials/Slide.astro";
 ---
 
-<Slider options={{ perPage: 3, pagination: true }}>
+<Slider perView={3} options={{ loop: false }}>
   <Slide class="p-5 bg-primary">First slide</Slide>
   <Slide class="p-5 bg-primary">Second slide</Slide>
   <Slide class="p-5 bg-primary">Third slide</Slide>
+  <Slide class="p-5 bg-primary">Fourth slide</Slide>
 </Slider>
 ```
 
-Custom arrows for a single slider: add elements with `slot="before-slides"` or `slot="after-slides"` ([docs](https://splidejs.com/guides/arrows/#custom-arrows)). There is an example in `demo.astro`.
+Custom arrows for a single slider: set `arrows={false}` and add buttons with `data-slider-prev` / `data-slider-next` in `slot="before-slides"` or `slot="after-slides"`. There is an example in `demo.astro`. If every slide fits on screen, the arrows and dots are hidden.
 
 ### Lightbox
 

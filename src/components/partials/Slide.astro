@@ -1,11 +1,11 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"li">;
+type Props = HTMLAttributes<"div">;
 
 const { class: className, ...attrs } = Astro.props;
 ---
 
-<li class:list={["splide__slide", className]} {...attrs}>
+<div class={className} {...attrs}>
   <slot />
-</li>
+</div>

@@ -1,79 +1,157 @@
 ---
 /**
- * Splide slider. Options: https://splidejs.com/guides/options/
- * Splide JS/CSS is only bundled on pages that use this component.
+ * Embla Carousel slider. Options: https://www.embla-carousel.com/api/options/
+ * Embla is headless: arrows, dots and ARIA are built here. Its JS is only
+ * bundled on pages that use this component (no CSS needed).
+ *
+ * Slide width comes from CSS, not options: `perView` slides from `sm` up, one below.
  */
-import type { Options } from "@splidejs/splide";
-import "@splidejs/splide/dist/css/splide-core.min.css";
+import type { EmblaOptionsType } from "embla-carousel";
+import ArrowBack from "@icons/arrow-back.svg";
+import ArrowForward from "@icons/arrow-forward.svg";
 
 interface Props {
-  options?: Options;
+  /** Embla options, merged over the site-wide defaults in the script below. */
+  options?: EmblaOptionsType;
+  /** Slides visible at once from the `sm` breakpoint up. */
+  perView?: number;
+  /** Space between slides in px. */
+  gap?: number;
+  /** Built-in arrows (desktop only). Set false when you add your own. */
+  arrows?: boolean;
+  /** Built-in dots (mobile only). */
+  dots?: boolean;
   class?: string;
   label?: string;
 }
 
-const { options = {}, class: className, label = "Karuzela" } = Astro.props;
+const {
+  options = {},
+  perView = 1,
+  gap = 25,
+  arrows = true,
+  dots = true,
+  class: className,
+  label = "Karuzela",
+} = Astro.props;
+
+const arrowClass =
+  "absolute top-1/2 -translate-y-1/2 p-1.5 rounded-full text-dark hover:bg-zinc-100 disabled:opacity-30 max-sm:hidden [&>svg]:size-6";
 ---
 
-<splide-slider class="block">
-  <section class:list={["splide", className]} aria-label={label} data-splide={JSON.stringify(options)}>
+<slider-carousel class="block" data-options={JSON.stringify(options)}>
+  <section
+    class:list={["relative", className]}
+    aria-label={label}
+    aria-roledescription="carousel"
+    style={`--gap:${gap}px;--slide-size:calc((100% - ${(perView - 1) * gap}px) / ${perView})`}
+  >
     <slot name="before-slides" />
 
-    <div class="splide__track">
-      <ul class="splide__list">
+    <div class="overflow-hidden" data-slider-viewport>
+      <div class="flex touch-pan-y *:min-w-0 *:shrink-0 *:basis-full *:mr-(--gap) sm:*:basis-(--slide-size)">
         <slot />
-      </ul>
+      </div>
     </div>
 
-    <!-- Dots: style them with the `classes.page` option below -->
-    <ul class="pt-1 pb-5 space-x-1 splide__pagination"></ul>
+    {
+      arrows && (
+        <>
+          <button type="button" class:list={[arrowClass, "-left-10"]} aria-label="Poprzedni slajd" data-slider-prev>
+            <ArrowBack />
+          </button>
+          <button type="button" class:list={[arrowClass, "-right-10"]} aria-label="Następny slajd" data-slider-next>
+            <ArrowForward />
+          </button>
+        </>
+      )
+    }
+
+    <!-- Dot buttons are generated in the script (one per scroll snap) -->
+    {dots && <div class="flex justify-center gap-1 pt-1 pb-5 sm:hidden" data-slider-dots />}
 
     <slot name="after-slides" />
   </section>
-</splide-slider>
+</slider-carousel>
 
 <script>
-  import Splide from "@splidejs/splide";
+  import EmblaCarousel, { type EmblaCarouselType, type EmblaOptionsType } from "embla-carousel";
 
   // Defaults for every slider on the site; per-slider `options` override them.
-  Splide.defaults = {
-    type: "loop",
-    perPage: 1,
-    perMove: 1,
-    pagination: false,
-    arrows: true,
-    gap: 25,
-    breakpoints: {
-      // sm: 640px
-      640: {
-        perPage: 1,
-        arrows: false,
-        pagination: true,
-      },
-    },
-    classes: {
-      // Default navigation (arrows)
-      arrow:
-        "splide__arrow absolute p-1.5 -translate-y-1/2 rounded-full text-dark hover:bg-zinc-100 top-1/2 [&>svg]:size-6",
-      prev: "splide__arrow--prev -left-10 rotate-180",
-      next: "splide__arrow--next -right-10",
-      // Dots
-      page: "splide__pagination__page size-2 bg-zinc-200 rounded-full [&.is-active]:bg-dark",
-    },
+  const defaults: EmblaOptionsType = {
+    loop: true,
+    align: "start",
   };
 
+  const dotClass = "size-2 rounded-full bg-zinc-200 aria-current:bg-dark";
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
   // A custom element mounts itself whenever it appears in the DOM — no global querySelectorAll needed.
-  class SplideSlider extends HTMLElement {
-    splide?: Splide;
+  class SliderCarousel extends HTMLElement {
+    embla?: EmblaCarouselType;
 
     connectedCallback() {
-      this.splide = new Splide(this.querySelector<HTMLElement>(".splide")!).mount();
+      const viewport = this.querySelector<HTMLElement>("[data-slider-viewport]")!;
+      const options = { ...defaults, ...JSON.parse(this.dataset.options || "{}") };
+      const embla = (this.embla = EmblaCarousel(viewport, options));
+
+      // Any element with these attributes inside the slider works as an arrow — built-in or custom.
+      const prevs = this.querySelectorAll<HTMLButtonElement>("[data-slider-prev]");
+      const nexts = this.querySelectorAll<HTMLButtonElement>("[data-slider-next]");
+      const controls = [...prevs, ...nexts];
+      prevs.forEach((b) => b.addEventListener("click", () => embla.scrollPrev(reducedMotion.matches)));
+      nexts.forEach((b) => b.addEventListener("click", () => embla.scrollNext(reducedMotion.matches)));
+
+      const dotsBox = this.querySelector<HTMLElement>("[data-slider-dots]");
+      let dots: HTMLButtonElement[] = [];
+
+      const buildDots = () => {
+        if (!dotsBox) return;
+        dots = embla.scrollSnapList().map((_, i) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = dotClass;
+          dot.ariaLabel = `Slajd ${i + 1}`;
+          dot.addEventListener("click", () => embla.scrollTo(i, reducedMotion.matches));
+          return dot;
+        });
+        dotsBox.replaceChildren(...dots);
+      };
+
+      const labelSlides = () => {
+        const slides = embla.slideNodes();
+        slides.forEach((slide, i) => {
+          slide.role = "group";
+          slide.ariaRoleDescription = "slajd";
+          slide.ariaLabel = `${i + 1} z ${slides.length}`;
+        });
+      };
+
+      const update = () => {
+        const selected = embla.selectedScrollSnap();
+        dots.forEach((dot, i) => (dot.ariaCurrent = i === selected ? "true" : null));
+        prevs.forEach((b) => (b.disabled = !embla.canScrollPrev()));
+        nexts.forEach((b) => (b.disabled = !embla.canScrollNext()));
+
+        // Nothing to scroll (all slides fit): hide the controls.
+        const scrollable = embla.scrollSnapList().length > 1;
+        [...controls, dotsBox].forEach((el) => el && (el.hidden = !scrollable));
+      };
+
+      const setup = () => {
+        buildDots();
+        labelSlides();
+        update();
+      };
+
+      embla.on("init", setup).on("reInit", setup).on("select", update);
+      setup();
     }
 
     disconnectedCallback() {
-      this.splide?.destroy();
+      this.embla?.destroy();
     }
   }
 
-  customElements.define("splide-slider", SplideSlider);
+  customElements.define("slider-carousel", SliderCarousel);
 </script>
