@@ -1,13 +1,13 @@
 ---
 import Socials from "@components/Socials.astro";
-import { site, telHref } from "@site";
+import { formatAddress, site, telHref } from "@site";
 ---
 
 <footer class="bg-dark">
   <div class="container flex flex-wrap items-center justify-between gap-6 py-10 on-dark">
     <address class="not-italic">
       <strong class="block">{site.name}</strong>
-      {site.contact.address}<br>
+      {formatAddress(site.contact.address)}<br>
       <a href={telHref(site.contact.phone)}>{site.contact.phone}</a> ·
       <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
     </address>
@@ -15,5 +15,8 @@ import { site, telHref } from "@site";
     <Socials />
   </div>
 
-  <div class="container border-t border-white/10 py-4 text-sm on-dark">© {new Date().getFullYear()} {site.name}</div>
+  <div class="container flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-white/10 py-4 text-sm on-dark">
+    <span>© {new Date().getFullYear()} {site.name}</span>
+    <a href="/polityka-prywatnosci">Polityka prywatności</a>
+  </div>
 </footer>

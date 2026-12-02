@@ -9,12 +9,7 @@ export default defineConfig({
   // Needed for canonical links, og:url and the sitemap. Set it in src/site.ts.
   site: site.url,
 
-  integrations: [
-    sitemap({
-      // Keep the component demo (and anything else not meant for search) out of the sitemap.
-      filter: (page) => !page.includes("/demo"),
-    }),
-  ],
+  integrations: [sitemap()],
 
   // Self-hosted fonts: downloaded at build time, served from /_astro/fonts,
   // with preload links and size-adjusted fallbacks (less layout shift).

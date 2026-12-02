@@ -44,8 +44,10 @@ const {
 
 const autoplayDelay = autoplay === true ? 5000 : autoplay || undefined;
 
+// 32px buttons placed in the container's side padding (2rem below xl, 3rem from xl), so they never
+// stick out of the viewport and cause horizontal scrolling.
 const arrowClass =
-  "absolute top-1/2 -translate-y-1/2 p-1.5 rounded-full text-dark hover:bg-zinc-100 disabled:opacity-30 max-sm:hidden [&>svg]:size-6";
+  "absolute top-1/2 -translate-y-1/2 p-1 rounded-full text-dark hover:bg-zinc-100 disabled:opacity-30 max-sm:hidden [&>svg]:size-6";
 ---
 
 <slider-carousel class="block" data-options={JSON.stringify(options)} data-autoplay={autoplayDelay}>
@@ -65,10 +67,20 @@ const arrowClass =
 
     {arrows && (
       <>
-        <button type="button" class:list={[arrowClass, "-left-10"]} aria-label="Poprzedni slajd" data-slider-prev>
+        <button
+          type="button"
+          class:list={[arrowClass, "-left-8 xl:-left-10"]}
+          aria-label="Poprzedni slajd"
+          data-slider-prev
+        >
           <ArrowBack />
         </button>
-        <button type="button" class:list={[arrowClass, "-right-10"]} aria-label="Następny slajd" data-slider-next>
+        <button
+          type="button"
+          class:list={[arrowClass, "-right-8 xl:-right-10"]}
+          aria-label="Następny slajd"
+          data-slider-next
+        >
           <ArrowForward />
         </button>
       </>

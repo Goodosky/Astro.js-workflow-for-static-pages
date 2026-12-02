@@ -2,59 +2,44 @@
 /**
  * Nav dropdown / megamenu item. Must be placed inside a <ul>.
  * Mobile: accordion (native <details>, one open at a time).
- * Desktop (from `breakpoint`): opens on hover, click and keyboard; closes on Esc / click outside.
+ * Desktop (from the `nav` breakpoint in global.css): opens on hover, click and keyboard; closes on Esc / click outside.
  * A dropdown that would stick out of the viewport is shifted back in, so wide megamenus need no manual offsets.
  */
 import NavArrowDown from "@icons/nav-arrow-down.svg";
-import { breakpoints, type Breakpoint } from "@lib/breakpoints";
+import { breakpoints } from "@lib/breakpoints";
 
 interface Props {
   title: string;
-  breakpoint?: Breakpoint;
+  /** Highlights the toggle when one of its links is the current page. */
+  active?: boolean;
   /** Extra classes for the dropdown panel. */
   class?: string;
 }
 
-const { title, breakpoint = "lg", class: className } = Astro.props;
-
-// Full class names, so Tailwind can find them in the source.
-const variants = {
-  md: {
-    panel: "md:absolute md:top-full md:-left-7 md:z-10 md:*:shadow-2xl md:*:w-max md:*:px-7 md:*:py-5",
-    list: "max-md:[&_li]:ml-2",
-    icon: "md:w-5",
-  },
-  lg: {
-    panel: "lg:absolute lg:top-full lg:-left-7 lg:z-10 lg:*:shadow-2xl lg:*:w-max lg:*:px-7 lg:*:py-5",
-    list: "max-lg:[&_li]:ml-2",
-    icon: "lg:w-5",
-  },
-  xl: {
-    panel: "xl:absolute xl:top-full xl:-left-7 xl:z-10 xl:*:shadow-2xl xl:*:w-max xl:*:px-7 xl:*:py-5",
-    list: "max-xl:[&_li]:ml-2",
-    icon: "xl:w-5",
-  },
-  "2xl": {
-    panel: "2xl:absolute 2xl:top-full 2xl:-left-7 2xl:z-10 2xl:*:shadow-2xl 2xl:*:w-max 2xl:*:px-7 2xl:*:py-5",
-    list: "max-2xl:[&_li]:ml-2",
-    icon: "2xl:w-5",
-  },
-}[breakpoint];
+const { title, active = false, class: className } = Astro.props;
 ---
 
 <li class="relative">
-  <details name="nav-collapse" class="group" data-nav-collapse={`(width >= ${breakpoints[breakpoint]})`}>
-    <summary class="flex w-full list-none items-center justify-between gap-x-1 [&::-webkit-details-marker]:hidden">
+  <details name="nav-collapse" class="group" data-nav-collapse={`(width >= ${breakpoints.nav})`}>
+    <summary
+      class:list={[
+        "flex w-full list-none items-center justify-between gap-x-1 [&::-webkit-details-marker]:hidden",
+        active && "text-secondary",
+      ]}
+    >
       {title}
-      <NavArrowDown class:list={["w-6 transition-transform duration-300 group-open:-rotate-180", variants.icon]} />
+      <NavArrowDown class="w-6 transition-transform duration-300 group-open:-rotate-180 nav:w-5" />
     </summary>
 
-    <div class:list={[variants.panel, className]} data-nav-panel>
+    <div
+      class:list={[
+        "nav:absolute nav:top-full nav:-left-7 nav:z-10 nav:*:w-max nav:*:px-7 nav:*:py-5 nav:*:shadow-2xl",
+        className,
+      ]}
+      data-nav-panel
+    >
       <ul
-        class:list={[
-          "mt-3 grid list-outside gap-x-8 gap-y-3 rounded-sm border border-zinc-300 bg-white p-2 *:whitespace-nowrap [&_a]:text-[15px]! marker:[&_li]:text-primary marker:[&_li]:content-['▸__']",
-          variants.list,
-        ]}
+        class="mt-3 grid list-outside gap-x-8 gap-y-3 rounded-sm border border-zinc-300 bg-white p-2 *:whitespace-nowrap [&_a]:text-[15px]! marker:[&_li]:text-primary marker:[&_li]:content-['▸__'] max-nav:[&_li]:ml-2"
       >
         <slot />
       </ul>

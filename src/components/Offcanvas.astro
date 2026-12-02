@@ -19,12 +19,15 @@ interface Props {
 const { title, breakpoint = "lg", id = uid("offcanvas") } = Astro.props;
 
 // Full class names, so Tailwind can find them in the source.
-const hiddenFrom = { md: "md:hidden", lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden" }[breakpoint];
+const hiddenFrom = { md: "md:hidden", lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden", nav: "nav:hidden" }[
+  breakpoint
+];
 const staticFrom = {
   md: "md:offcanvas-static",
   lg: "lg:offcanvas-static",
   xl: "xl:offcanvas-static",
   "2xl": "2xl:offcanvas-static",
+  nav: "nav:offcanvas-static",
 }[breakpoint];
 ---
 

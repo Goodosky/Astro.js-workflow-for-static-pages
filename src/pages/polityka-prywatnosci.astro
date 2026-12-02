@@ -1,0 +1,46 @@
+---
+/**
+ * Privacy policy skeleton (required by GDPR/RODO as soon as the site has a contact form or analytics).
+ * Fill in or replace the text for each client. It is a starting structure, not legal advice.
+ */
+import Layout from "@layouts/Layout.astro";
+import { formatAddress, site } from "@site";
+---
+
+<Layout title="Polityka prywatności" description={`Polityka prywatności serwisu ${site.name}.`}>
+  <section class="container py-10 lg:py-16">
+    <div class="max-w-4xl [&_h2]:mt-10 [&_h2]:text-2xl [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6">
+      <h1>Polityka prywatności</h1>
+
+      <h2>Administrator danych</h2>
+      <p>
+        Administratorem danych osobowych jest {site.name}, {formatAddress(site.contact.address)}. Kontakt:
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+      </p>
+
+      <h2>Jakie dane zbieramy i&nbsp;po co</h2>
+      <p>
+        Dane podane w&nbsp;formularzu kontaktowym (imię i&nbsp;nazwisko, adres e-mail, treść wiadomości) przetwarzamy
+        wyłącznie w&nbsp;celu udzielenia odpowiedzi (art.&nbsp;6 ust.&nbsp;1 lit.&nbsp;f RODO).
+      </p>
+
+      <h2>Jak długo przechowujemy dane</h2>
+      <p>[Uzupełnij: np. do czasu zakończenia korespondencji, nie dłużej niż 12 miesięcy.]</p>
+
+      <h2>Odbiorcy danych</h2>
+      <p>[Uzupełnij: dostawca hostingu, dostawca obsługi formularza, poczty e-mail itp.]</p>
+
+      <h2>Twoje prawa</h2>
+      <ul>
+        <li>dostęp do danych oraz ich sprostowanie,</li>
+        <li>usunięcie lub ograniczenie przetwarzania,</li>
+        <li>sprzeciw wobec przetwarzania,</li>
+        <li>przenoszenie danych,</li>
+        <li>skarga do Prezesa Urzędu Ochrony Danych Osobowych.</li>
+      </ul>
+
+      <h2>Pliki cookies</h2>
+      <p>[Uzupełnij: strona sama nie używa cookies. Dopisz, jeśli dodasz analitykę, mapy, osadzone filmy itp.]</p>
+    </div>
+  </section>
+</Layout>

@@ -1,8 +1,7 @@
 ---
+import ContactForm from "@components/ContactForm.astro";
 import Layout from "@layouts/Layout.astro";
 import { site, telHref } from "@site";
-// Form styles match the markup of the "HTML Forms" WordPress plugin (hf-form / hf-message classes).
-import "@styles/hf-form.css";
 ---
 
 <Layout title="Kontakt" description={`Skontaktuj się z ${site.name}.`}>
@@ -13,29 +12,6 @@ import "@styles/hf-form.css";
       <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
     </p>
 
-    <!-- Static sites need a form backend: point `action` at it (e.g. the WordPress HTML Forms endpoint,
-         Formspree, Netlify Forms). -->
-    <form action="" method="post" class="hf-form mt-8 max-w-3xl">
-      <div class="grid gap-5 sm:grid-cols-2 sm:gap-12">
-        <div>
-          <label for="name">Imię i&nbsp;nazwisko</label>
-          <input type="text" id="name" name="name" autocomplete="name" required>
-        </div>
-        <div>
-          <label for="email">Adres e-mail</label>
-          <input type="email" id="email" name="email" autocomplete="email" required>
-        </div>
-        <div class="sm:col-span-2">
-          <label for="message">Wiadomość</label>
-          <textarea id="message" name="message" required></textarea>
-        </div>
-      </div>
-      <p class="mt-4 text-sm">
-        <b>{site.name}</b>. Dane wpisane w&nbsp;formularzu kontaktowym będą przetwarzane w&nbsp;celu udzielenia
-        odpowiedzi zgodnie z
-        <a href="/polityka-prywatnosci" class="font-bold">polityką prywatności</a>.
-      </p>
-      <button type="submit" class="mt-4 btn-primary sm:mt-6 sm:px-10 sm:py-3 sm:text-lg">Wyślij wiadomość</button>
-    </form>
+    <ContactForm class="mt-8" />
   </section>
 </Layout>

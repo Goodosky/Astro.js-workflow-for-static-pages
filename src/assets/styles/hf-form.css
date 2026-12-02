@@ -26,19 +26,3 @@
 .hf-form textarea {
   @apply h-72 sm:h-60;
 }
-
-.hf-form input[type="checkbox"] {
-  @apply opacity-0 absolute top-5 left-4 w-1;
-}
-
-.hf-form .check {
-  @apply lg:text-base text-sm cursor-pointer pl-10 relative text-light-text;
-}
-
-.hf-form .check:after {
-  @apply content-[''] h-7 w-7 bg-secondary absolute left-0 top-0 block;
-}
-
-.hf-form .checkbox input:checked + .check:before {
-  @apply content-[''] h-2 w-4 rounded-xs border-b-4 border-l-4 border-white -rotate-45 absolute left-1.5 top-2 block z-50;
-}

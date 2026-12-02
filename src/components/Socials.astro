@@ -2,9 +2,11 @@
 /** Social media icon links from `site.socials` (src/site.ts). */
 import Facebook from "@icons/facebook.svg";
 import Instagram from "@icons/instagram.svg";
+import Linkedin from "@icons/linkedin.svg";
 import Pinterest from "@icons/pinterest.svg";
 import Tiktok from "@icons/tiktok.svg";
-import Twitter from "@icons/twitter.svg";
+import X from "@icons/x.svg";
+import Youtube from "@icons/youtube.svg";
 import { site } from "@site";
 
 interface Props {
@@ -14,9 +16,11 @@ interface Props {
 const icons = {
   facebook: { Icon: Facebook, label: "Facebook" },
   instagram: { Icon: Instagram, label: "Instagram" },
+  linkedin: { Icon: Linkedin, label: "LinkedIn" },
   pinterest: { Icon: Pinterest, label: "Pinterest" },
   tiktok: { Icon: Tiktok, label: "TikTok" },
-  twitter: { Icon: Twitter, label: "X (Twitter)" },
+  x: { Icon: X, label: "X" },
+  youtube: { Icon: Youtube, label: "YouTube" },
 };
 
 const links = Object.entries(site.socials) as [keyof typeof icons, string][];

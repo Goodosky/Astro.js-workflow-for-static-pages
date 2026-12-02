@@ -35,7 +35,7 @@ const full = await getImage({ src, width: Math.min(src.width, 2560), format: "we
 </a>
 
 <script>
-  import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
+  import type { EmblaCarouselType } from "embla-carousel";
   import closeIcon from "@icons/close.svg?raw";
   import prevIcon from "@icons/arrow-back.svg?raw";
   import nextIcon from "@icons/arrow-forward.svg?raw";
@@ -45,6 +45,9 @@ const full = await getImage({ src, width: Math.min(src.width, 2560), format: "we
     "absolute z-10 grid size-11 place-items-center rounded-full bg-black/50 text-white hover:bg-black/80 disabled:opacity-30 [&>svg]:size-7";
 
   let lightbox: ReturnType<typeof createLightbox> | undefined;
+
+  // Embla is loaded on the first click, so pages that only show thumbnails don't download it.
+  const loadEmbla = () => import("embla-carousel").then((module) => module.default);
 
   /** One <dialog> per page, created on first use. */
   function createLightbox() {
@@ -96,7 +99,8 @@ const full = await getImage({ src, width: Math.min(src.width, 2560), format: "we
       opener?.focus({ preventScroll: true }); // Safari doesn't focus links on click, so <dialog> can't restore it
     });
 
-    return (group: HTMLAnchorElement[], index: number) => {
+    return async (group: HTMLAnchorElement[], index: number) => {
+      const EmblaCarousel = await loadEmbla();
       links = group;
       opener = group[index];
       container.replaceChildren(

@@ -6,7 +6,6 @@
     "paths": {
       "@components/*": ["./src/components/*"],
       "@layouts/*": ["./src/layouts/*"],
-      "@partials/*": ["./src/components/partials/*"],
       "@styles/*": ["./src/assets/styles/*"],
       "@scripts/*": ["./src/scripts/*"],
       "@images/*": ["./src/assets/images/*"],

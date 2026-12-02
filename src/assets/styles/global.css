@@ -16,6 +16,10 @@
   /* 1475px; container = 1475px - 2*6rem = 1283px (like in Figma).
      Keep in sync with src/lib/breakpoints.ts */
   --breakpoint-2xl: 92.1875rem;
+
+  /* Where the header switches from the mobile menu to the desktop nav. Creates the `nav:` and
+     `max-nav:` variants used by Header, Offcanvas and NavCollapse. Keep in sync with src/lib/breakpoints.ts */
+  --breakpoint-nav: 64rem;
 }
 
 /* Fonts come from the Astro Fonts API (astro.config.mjs → <Font /> in Layout) */
@@ -36,6 +40,13 @@
   }
   @variant 2xl {
     padding-inline: 6rem;
+  }
+}
+
+/* Cross-fade between pages on navigation (no JS). Browsers without support just load the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }
 
@@ -140,11 +151,12 @@
   @apply btn text-white bg-secondary hover:bg-primary hover:text-dark;
 }
 
-/* Light text on dark backgrounds. Usage: <div class="container on-dark"> */
+/* Light text on dark backgrounds. Usage: <div class="container on-dark">
+   Buttons (.btn-*) keep their own colors. */
 @utility on-dark {
   @apply text-light-text;
   @apply [&_:is(h1,h2,h3,h4,h5,h6)]:text-light-header;
-  @apply [&_a]:text-white [&_a:hover]:text-primary;
+  @apply [&_a:not([class*=btn-])]:text-white [&_a:not([class*=btn-]):hover]:text-primary;
   @apply [&_.animated-underline]:after:bg-white;
   @apply [&_:is(b,strong)]:text-white;
 }
@@ -169,13 +181,6 @@
 
 @utility inset-center {
   @apply absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2;
-}
-
-@utility img-cover {
-  @apply relative w-full;
-  & :is(picture, img) {
-    @apply absolute! size-full! object-cover inset-0;
-  }
 }
 
 /* Used by Offcanvas.astro: above its breakpoint the offcanvas becomes a normal element */

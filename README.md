@@ -9,9 +9,11 @@ Astro 7 + Tailwind CSS 4. No UI framework: components are `.astro` files, and in
 👉 Inline SVG icons with a one-line component
 👉 Ready components: collapse/accordion, modal, offcanvas, nav dropdown/megamenu, slider, lightbox, background image
 👉 HTML split into components (e.g. header and footer in separate files)
-👉 SEO basics: per-page title/description, canonical, Open Graph image, sitemap, `robots.txt`, 404 page
-👉 One file for per-client data (`src/site.ts`): name, URL, contact details, social links
-👉 Formatting and linting with [Biome](https://biomejs.dev), including Tailwind class sorting
+👉 SEO basics: per-page title/description, canonical, Open Graph image, structured data (JSON-LD), sitemap, `robots.txt`, 404 page
+👉 One file for per-client data (`src/site.ts`): name, URL, contact details, social links, navigation, form endpoint
+👉 Contact form with background sending, and a privacy policy page skeleton (RODO)
+👉 Instant page loads: links are prerendered on hover (Speculation Rules) and pages cross-fade (View Transitions), no JS
+👉 Formatting and linting with [Biome](https://biomejs.dev), including Tailwind class sorting, checked on GitHub Actions
 
 ## Commands
 
@@ -30,11 +32,12 @@ Docs: https://docs.astro.build
 
 ## Before you start
 
-1. **Site data**: fill in `src/site.ts` (production URL, name, description, contact details, social links). The header, footer, SEO tags, sitemap and `robots.txt` read from it. Replace `src/assets/images/logo.png`, `public/favicon.svg` and `src/assets/images/og-default.jpg` (the default share image, 1200×630).
+1. **Site data**: fill in `src/site.ts` (production URL, name, description, business type, contact details and address, form endpoint, social links, navigation). The header, footer, SEO tags, structured data, contact form, sitemap and `robots.txt` read from it. Replace `src/assets/images/logo.png`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180, no transparency) and `src/assets/images/og-default.jpg` (the default share image, 1200×630).
 2. **Theme**: set colors, fonts and breakpoints in the `@theme` block of `src/assets/styles/global.css` (Tailwind 4 has no `tailwind.config.js`).
 3. **Fonts**: set the font in `astro.config.mjs` → `fonts`. Fonts are downloaded at build time and served from your own domain. To change the font, change `name` (any [Fontsource](https://fontsource.org) font), then update the `cssVariable` used in `global.css` and in `<Font />` in `src/layouts/Layout.astro`.
 4. **Base styles**: adjust headings, paragraphs and buttons in `src/assets/styles/global.css`. Button colors pass WCAG AA contrast with the demo palette; re-check them when you change colors.
-5. **Demo**: see `src/pages/demo.astro` for how every component works.
+5. **Privacy policy**: fill in the placeholders in `src/pages/polityka-prywatnosci.astro` (linked from the footer and the contact form).
+6. **Demo**: see `src/pages/demo.astro` for how every component works. Delete it before going live.
 
 ## Pages and SEO
 
@@ -46,9 +49,36 @@ Every page uses `Layout` and passes its own title and description:
 
 - `title` renders as `Oferta | Site name`. Leave it out on the home page to show just the site name.
 - `image` sets the share image for that page (any imported image; cropped to 1200×630).
-- `noindex` keeps the page out of search results. `/demo` uses it and is also left out of the sitemap (`astro.config.mjs` → `sitemap({ filter })`). Delete `src/pages/demo.astro` before going live if you don't need it.
+- `noindex` keeps the page out of search results (`/404` uses it).
 
-The sitemap (`/sitemap-index.xml`) and `/robots.txt` are generated at build time from `site.url`.
+The sitemap (`/sitemap-index.xml`) and `/robots.txt` are generated at build time from `site.url`. Every page is in the sitemap; to leave one out, add a [`filter`](https://docs.astro.build/en/guides/integrations-guide/sitemap/#filter) to `sitemap()` in `astro.config.mjs` that compares the exact path.
+
+Every page also gets [structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) (JSON-LD) describing the business: `site.businessType`, name, contact details, address and social profiles from `src/site.ts`.
+
+### Faster navigation
+
+Both are set up in the layout and `global.css`, need no JavaScript, and are ignored by browsers that don't support them:
+
+- **Speculation Rules**: hovering (or starting to tap) a link to another page of the site prerenders it, so it opens instantly. Chromium-based browsers only. If you add analytics, check that it ignores prerendered pages the visitor never opens.
+- **View Transitions**: pages cross-fade on navigation (`@view-transition` in `global.css`), unless the visitor prefers reduced motion.
+
+## Navigation
+
+The menu items live in `src/site.ts` → `nav`: a plain link (`href`), a dropdown (`links`) or a megamenu (`columns`). The link to the current page gets `aria-current="page"` and is highlighted, and so is the dropdown that contains it.
+
+The header switches from the mobile menu to the desktop nav at the `nav` breakpoint (`--breakpoint-nav` in `global.css`, also in `src/lib/breakpoints.ts`). It creates `nav:` and `max-nav:` variants for your own classes.
+
+## Contact form
+
+```astro
+---
+import ContactForm from "@components/ContactForm.astro";
+---
+
+<ContactForm />
+```
+
+A static site can't receive form posts itself: set `formAction` in `src/site.ts` to a form backend (Formspree, Web3Forms, Netlify Forms, a WordPress endpoint…). The form is sent in the background and a success or error message appears under it; without JS it is a normal form post. Any 2xx response counts as success. Styles are in `src/assets/styles/hf-form.css`.
 
 ## Images
 
@@ -163,10 +193,10 @@ import Offcanvas from "@components/Offcanvas.astro";
 
 ### Nav dropdown / megamenu
 
-Put it inside the nav `<ul>`. On mobile it is an accordion. On desktop it opens on hover and click, and closes on Esc or a click outside. A dropdown that would stick out of the screen (e.g. a wide megamenu) is shifted back in automatically. See `src/components/Header.astro`.
+The header builds these from `site.nav` (see [Navigation](#navigation)), so usually you don't use it directly. It goes inside the nav `<ul>`. On mobile it is an accordion. On desktop (from the `nav` breakpoint) it opens on hover and click, and closes on Esc or a click outside. A dropdown that would stick out of the screen (e.g. a wide megamenu) is shifted back in automatically.
 
 ```astro
-<NavCollapse title="Offer" breakpoint="lg">
+<NavCollapse title="Offer">
   <li><a href="#">Link 1</a></li>
   <li><a href="#">Link 2</a></li>
 </NavCollapse>
@@ -201,7 +231,7 @@ Custom arrows for a single slider: set `arrows={false}` and add buttons with `da
 
 ### Lightbox
 
-Native `<dialog>` plus Embla (the same library as the slider) for swiping. No extra dependency. Images with the same `gallery` can be browsed with arrows, ←/→ keys or a swipe. Esc or a click next to the image closes it. Without JS, the thumbnail links to the full-size image.
+Native `<dialog>` plus Embla (the same library as the slider) for swiping. No extra dependency, and Embla is only downloaded when an image is first opened. Images with the same `gallery` can be browsed with arrows, ←/→ keys or a swipe. Esc or a click next to the image closes it. Without JS, the thumbnail links to the full-size image.
 
 ```astro
 ---
@@ -217,6 +247,7 @@ import demoImg from "@images/demo-img.jpg";
 [Biome](https://biomejs.dev) formats and lints `.astro`, `.ts`, `.css`, `.json` and `.md` files (config: `biome.json`). It also sorts Tailwind classes in the same order as Prettier's Tailwind plugin, using your theme from `global.css`.
 
 - `npm run fix` formats everything and sorts classes. `npm run check` only reports.
+- GitHub Actions (`.github/workflows/check.yml`) runs Biome, `astro check` and the build on every push to `main` and every pull request.
 - VS Code: install the recommended extensions (Astro, Biome, Tailwind CSS IntelliSense). `.vscode/settings.json` already makes Biome the formatter, formats on save and sorts classes on save.
 
 Biome's support for `.astro` templates is marked experimental (`html.experimentalFullSupportEnabled`). It works on this repo, but complex `{…}` expressions in templates are sometimes indented oddly.
