@@ -20,13 +20,20 @@ interface Props extends HTMLAttributes<"div"> {
 const { src, alt = "", priority = false, overlay = false, class: className, ...attrs } = Astro.props;
 ---
 
-<div class:list={["relative isolate overflow-hidden", overlay && "after:absolute after:inset-0 after:-z-10 after:bg-black/60", className]} {...attrs}>
+<div
+  class:list={[
+    "relative isolate overflow-hidden",
+    overlay && "after:absolute after:inset-0 after:-z-10 after:bg-black/60",
+    className,
+  ]}
+  {...attrs}
+>
   <Image
     src={src}
     alt={alt}
     layout="full-width"
     priority={priority}
-    class="absolute inset-0 object-cover size-full -z-10"
+    class="absolute inset-0 -z-10 size-full object-cover"
   />
   <slot />
 </div>

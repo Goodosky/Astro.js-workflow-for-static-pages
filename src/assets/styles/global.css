@@ -42,11 +42,28 @@
 /* --- BASE STYLES --- */
 @layer base {
   html {
+    /* Light-only design: keeps the page canvas, form controls and scrollbars light in OS dark mode */
+    color-scheme: light;
+
     /* Smooth in-page anchors, unless the user prefers less motion */
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
       interpolate-size: allow-keywords; /* lets <details> animate to height: auto */
     }
+  }
+
+  /* Animated open/close for every <details> (Collapse, NavCollapse). Needs interpolate-size above;
+     where it's missing (or with reduced motion) they just open instantly. */
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
   }
 
   /* Lock page scroll while a modal <dialog> or the offcanvas is open */
@@ -56,7 +73,7 @@
   }
 
   body {
-    @apply text-text font-text antialiased;
+    @apply bg-white text-text font-text antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -64,8 +81,11 @@
   h2,
   h3,
   h4,
-  h5 {
-    @apply text-header font-header mb-[0.4em] leading-[130%]! tracking-[-0.7px];
+  h5,
+  h6 {
+    /* No `!` needed: in Tailwind 4, text-* sizes read the line-height set by leading-*,
+       and without it a `leading-*` class on the element can still override this. */
+    @apply text-header font-header mb-[0.4em] leading-[130%] tracking-[-0.7px];
   }
 
   h1 {
@@ -82,11 +102,11 @@
 
   p,
   .text {
-    @apply font-normal text-[1rem] xl:text-[1.0625rem] leading-[170%]! lg:tracking-[0.51px] mb-[1em];
+    @apply font-normal text-[1rem] xl:text-[1.0625rem] leading-[170%] lg:tracking-[0.51px] mb-[1em];
   }
 
   a {
-    @apply text-dark hover:text-primary;
+    @apply text-dark hover:text-secondary;
   }
 
   b,
@@ -106,23 +126,24 @@
 }
 
 /* --- COMPONENTS --- */
+/* Button colors pass WCAG AA (4.5:1) with the demo palette; re-check when you change the theme. */
 @utility btn {
   /* Base styles for btn (like in Bootstrap) */
   @apply inline-block px-6 py-2 font-medium transition-colors duration-200 cursor-pointer w-fit;
 }
 
 @utility btn-primary {
-  @apply btn text-white bg-primary hover:bg-secondary hover:text-dark;
+  @apply btn text-dark bg-primary hover:bg-secondary hover:text-white;
 }
 
 @utility btn-secondary {
-  @apply btn text-dark bg-secondary hover:bg-primary hover:text-white;
+  @apply btn text-white bg-secondary hover:bg-primary hover:text-dark;
 }
 
-/* Light text on dark backgrounds. Usage: <div class="container dark"> */
-@utility dark {
+/* Light text on dark backgrounds. Usage: <div class="container on-dark"> */
+@utility on-dark {
   @apply text-light-text;
-  @apply [&_:is(h1,h2,h3,h4,h5)]:text-light-header;
+  @apply [&_:is(h1,h2,h3,h4,h5,h6)]:text-light-header;
   @apply [&_a]:text-white [&_a:hover]:text-primary;
   @apply [&_.animated-underline]:after:bg-white;
   @apply [&_:is(b,strong)]:text-white;
@@ -155,10 +176,6 @@
   & :is(picture, img) {
     @apply absolute! size-full! object-cover inset-0;
   }
-}
-
-@utility overlay {
-  @apply after:content-[''] after:absolute after:inset-0 after:bg-black after:opacity-60;
 }
 
 /* Used by Offcanvas.astro: above its breakpoint the offcanvas becomes a normal element */

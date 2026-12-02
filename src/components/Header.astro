@@ -2,80 +2,76 @@
 import { Image } from "astro:assets";
 import Offcanvas from "@components/Offcanvas.astro";
 import NavCollapse from "@partials/NavCollapse.astro";
+import Socials from "@components/Socials.astro";
 import logo from "@images/logo.png";
+import { site, telHref } from "@site";
 
 const navbarBreakpoint = "lg";
 ---
 
 <!-- Preheader -->
-<section class="py-2 bg-dark">
-  <div class="container dark">
+<div class="bg-dark py-2">
+  <div class="container on-dark">
     <div class="flex justify-between">
       <!-- Left -->
       <div class="flex gap-x-3 sm:gap-x-6">
-        <a href="tel:+48607085576" class="max-sm:text-sm">+48 607 085 576</a>
-        <a href="mailto:reception@cdim.pl" class="max-sm:text-sm">reception@cdim.pl</a>
+        <a href={telHref(site.contact.phone)} class="max-sm:text-sm">{site.contact.phone}</a>
+        <a href={`mailto:${site.contact.email}`} class="max-sm:text-sm">{site.contact.email}</a>
       </div>
 
       <!-- Right -->
-      <div class="flex items-center gap-x-3.5">
-        <!-- content -->
-      </div>
+      <Socials class="max-sm:hidden" />
     </div>
   </div>
-</section>
+</div>
 
 <!-- Header -->
-<header class="container relative z-50 flex items-center justify-between py-3">
+<header class="relative z-50 container flex items-center justify-between py-3">
   <!-- Logo -->
   <a class="max-w-[190px]" href="/">
-    <Image src={logo} alt="Adwokat Tomasz Leśnik" width={190} priority />
+    <Image src={logo} alt={site.name} width={190} priority />
   </a>
 
   <!-- Navmenu -->
   <nav>
     <Offcanvas title="Menu" breakpoint={navbarBreakpoint}>
-      <ul class="flex gap-3 lg:gap-7 lg:items-center max-lg:flex-col [&_a]:animated-underline [&_a]:text-lg">
-        <NavCollapse
-          title="Megamenu"
-          breakpoint={navbarBreakpoint}
-          class="max-[1850px]:lg:left-auto! max-[1850px]:lg:-right-64!"
-        >
-          <li class="grid lg:grid-cols-3 gap-y-5 lg:gap-y-3 gap-x-10">
+      <ul class="flex gap-3 max-lg:flex-col lg:items-center lg:gap-7 [&_a]:text-lg [&_a]:animated-underline">
+        <NavCollapse title="Megamenu" breakpoint={navbarBreakpoint}>
+          <li class="grid gap-x-10 gap-y-5 lg:grid-cols-3 lg:gap-y-3">
             <div>
               <strong class="font-semibold lg:-ml-3">Category1:</strong>
               <ul class="mt-3 space-y-3">
-                <li><a href="#">CollapseLink1</a></li>
-                <li><a href="#">CollapseLink2</a></li>
-                <li><a href="#">CollapseLink3</a></li>
+                <li><a href="/collapselink1">CollapseLink1</a></li>
+                <li><a href="/collapselink2">CollapseLink2</a></li>
+                <li><a href="/collapselink3">CollapseLink3</a></li>
               </ul>
             </div>
 
             <div>
               <strong class="font-semibold lg:-ml-3">Category2:</strong>
               <ul class="mt-3 space-y-3">
-                <li><a href="#">CollapseLink1</a></li>
-                <li><a href="#">CollapseLink2</a></li>
+                <li><a href="/collapselink1">CollapseLink1</a></li>
+                <li><a href="/collapselink2">CollapseLink2</a></li>
               </ul>
             </div>
 
             <div>
               <strong class="font-semibold lg:-ml-3">Category3:</strong>
               <ul class="mt-3 space-y-3">
-                <li><a href="#">CollapseLink1</a></li>
-                <li><a href="#">CollapseLink2</a></li>
+                <li><a href="/collapselink1">CollapseLink1</a></li>
+                <li><a href="/collapselink2">CollapseLink2</a></li>
               </ul>
             </div>
           </li>
         </NavCollapse>
-        <li><a href="#">Link1</a></li>
-        <li><a href="#">Link2</a></li>
+        <li><a href="/link1">Link1</a></li>
+        <li><a href="/link2">Link2</a></li>
         <NavCollapse title="NavCollapse" breakpoint={navbarBreakpoint}>
-          <li><a href="#">CollapseLink1</a></li>
-          <li><a href="#">CollapseLink2</a></li>
-          <li><a href="#">CollapseLink3</a></li>
+          <li><a href="/collapselink1">CollapseLink1</a></li>
+          <li><a href="/collapselink2">CollapseLink2</a></li>
+          <li><a href="/collapselink3">CollapseLink3</a></li>
         </NavCollapse>
-        <li><a href="#">Link3</a></li>
+        <li><a href="/link3">Link3</a></li>
       </ul>
     </Offcanvas>
   </nav>

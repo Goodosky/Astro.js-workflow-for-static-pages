@@ -3,6 +3,7 @@
  * Nav dropdown / megamenu item. Must be placed inside a <ul>.
  * Mobile: accordion (native <details>, one open at a time).
  * Desktop (from `breakpoint`): opens on hover, click and keyboard; closes on Esc / click outside.
+ * A dropdown that would stick out of the viewport is shifted back in, so wide megamenus need no manual offsets.
  */
 import NavArrowDown from "@icons/nav-arrow-down.svg";
 import { breakpoints, type Breakpoint } from "@lib/breakpoints";
@@ -10,33 +11,50 @@ import { breakpoints, type Breakpoint } from "@lib/breakpoints";
 interface Props {
   title: string;
   breakpoint?: Breakpoint;
-  /** Extra classes for the dropdown panel (e.g. to reposition a wide megamenu). */
+  /** Extra classes for the dropdown panel. */
   class?: string;
 }
 
 const { title, breakpoint = "lg", class: className } = Astro.props;
 
 // Full class names, so Tailwind can find them in the source.
-const dropdownFrom = {
-  md: "md:absolute md:top-full md:-left-7 md:z-10 md:*:shadow-2xl md:*:w-max md:*:px-7 md:*:py-5",
-  lg: "lg:absolute lg:top-full lg:-left-7 lg:z-10 lg:*:shadow-2xl lg:*:w-max lg:*:px-7 lg:*:py-5",
-  xl: "xl:absolute xl:top-full xl:-left-7 xl:z-10 xl:*:shadow-2xl xl:*:w-max xl:*:px-7 xl:*:py-5",
-  "2xl": "2xl:absolute 2xl:top-full 2xl:-left-7 2xl:z-10 2xl:*:shadow-2xl 2xl:*:w-max 2xl:*:px-7 2xl:*:py-5",
+const variants = {
+  md: {
+    panel: "md:absolute md:top-full md:-left-7 md:z-10 md:*:shadow-2xl md:*:w-max md:*:px-7 md:*:py-5",
+    list: "max-md:[&_li]:ml-2",
+    icon: "md:w-5",
+  },
+  lg: {
+    panel: "lg:absolute lg:top-full lg:-left-7 lg:z-10 lg:*:shadow-2xl lg:*:w-max lg:*:px-7 lg:*:py-5",
+    list: "max-lg:[&_li]:ml-2",
+    icon: "lg:w-5",
+  },
+  xl: {
+    panel: "xl:absolute xl:top-full xl:-left-7 xl:z-10 xl:*:shadow-2xl xl:*:w-max xl:*:px-7 xl:*:py-5",
+    list: "max-xl:[&_li]:ml-2",
+    icon: "xl:w-5",
+  },
+  "2xl": {
+    panel: "2xl:absolute 2xl:top-full 2xl:-left-7 2xl:z-10 2xl:*:shadow-2xl 2xl:*:w-max 2xl:*:px-7 2xl:*:py-5",
+    list: "max-2xl:[&_li]:ml-2",
+    icon: "2xl:w-5",
+  },
 }[breakpoint];
 ---
 
 <li class="relative">
   <details name="nav-collapse" class="group" data-nav-collapse={`(width >= ${breakpoints[breakpoint]})`}>
-    <summary class="flex items-center justify-between w-full list-none gap-x-1 [&::-webkit-details-marker]:hidden">
+    <summary class="flex w-full list-none items-center justify-between gap-x-1 [&::-webkit-details-marker]:hidden">
       {title}
-      <NavArrowDown
-        class="w-6 transition-transform duration-300 lg:w-5 group-open:-rotate-180"
-      />
+      <NavArrowDown class:list={["w-6 transition-transform duration-300 group-open:-rotate-180", variants.icon]} />
     </summary>
 
-    <div class:list={[dropdownFrom, className]}>
+    <div class:list={[variants.panel, className]} data-nav-panel>
       <ul
-        class="grid p-2 mt-3 bg-white border rounded-sm border-zinc-300 gap-y-3 gap-x-8 *:whitespace-nowrap list-outside marker:[&_li]:content-['▸__'] marker:[&_li]:text-primary max-lg:[&_li]:ml-2 [&_a]:text-[15px]!"
+        class:list={[
+          "mt-3 grid list-outside gap-x-8 gap-y-3 rounded-sm border border-zinc-300 bg-white p-2 *:whitespace-nowrap [&_a]:text-[15px]! marker:[&_li]:text-primary marker:[&_li]:content-['▸__']",
+          variants.list,
+        ]}
       >
         <slot />
       </ul>
@@ -44,32 +62,35 @@ const dropdownFrom = {
   </details>
 </li>
 
-<style>
-  details::details-content {
-    block-size: 0;
-    overflow-y: clip;
-    transition:
-      block-size 0.3s ease,
-      content-visibility 0.3s allow-discrete;
-  }
-
-  details[open]::details-content {
-    block-size: auto;
-  }
-</style>
-
 <script>
   const menus = document.querySelectorAll<HTMLDetailsElement>("details[data-nav-collapse]");
+  const VIEWPORT_MARGIN = 16; // px kept free between a dropdown and the edge of the screen
 
   for (const menu of menus) {
     const desktop = matchMedia(menu.dataset.navCollapse!);
+    const panel = menu.querySelector<HTMLElement>("[data-nav-panel]")!;
     const isDesktopMouse = (e: PointerEvent) => desktop.matches && e.pointerType === "mouse";
 
-    menu.addEventListener("pointerenter", (e) => isDesktopMouse(e) && (menu.open = true));
-    menu.addEventListener("pointerleave", (e) => isDesktopMouse(e) && (menu.open = false));
+    menu.addEventListener("pointerenter", (e) => {
+      if (isDesktopMouse(e)) menu.open = true;
+    });
+    menu.addEventListener("pointerleave", (e) => {
+      if (isDesktopMouse(e)) menu.open = false;
+    });
     // With a mouse on desktop, hover controls it; don't let a click close it under the cursor.
     menu.querySelector("summary")!.addEventListener("click", (e) => {
       if (e instanceof PointerEvent && isDesktopMouse(e)) e.preventDefault();
+    });
+
+    // Keep the open dropdown inside the viewport (wide megamenus near the right edge).
+    menu.addEventListener("toggle", () => {
+      panel.style.translate = "";
+      if (!menu.open || !desktop.matches) return;
+      const { left, right } = panel.getBoundingClientRect();
+      const maxRight = document.documentElement.clientWidth - VIEWPORT_MARGIN;
+      let shift = right > maxRight ? maxRight - right : 0;
+      if (left + shift < VIEWPORT_MARGIN) shift = VIEWPORT_MARGIN - left;
+      if (shift) panel.style.translate = `${shift}px`;
     });
   }
 

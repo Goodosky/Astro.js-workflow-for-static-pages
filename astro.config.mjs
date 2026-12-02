@@ -1,9 +1,21 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import { site } from "./src/site.ts";
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
+  // Needed for canonical links, og:url and the sitemap. Set it in src/site.ts.
+  site: site.url,
+
+  integrations: [
+    sitemap({
+      // Keep the component demo (and anything else not meant for search) out of the sitemap.
+      filter: (page) => !page.includes("/demo"),
+    }),
+  ],
+
   // Self-hosted fonts: downloaded at build time, served from /_astro/fonts,
   // with preload links and size-adjusted fallbacks (less layout shift).
   // Swap provider/name per project. Add more entries for more families.

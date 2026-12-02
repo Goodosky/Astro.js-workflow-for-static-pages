@@ -5,6 +5,7 @@
  * bundled on pages that use this component (no CSS needed).
  *
  * Slide width comes from CSS, not options: `perView` slides from `sm` up, one below.
+ * Slides are the direct children of the default slot: any element works (<div>, <article>, <a>…).
  */
 import type { EmblaOptionsType } from "embla-carousel";
 import ArrowBack from "@icons/arrow-back.svg";
@@ -21,6 +22,11 @@ interface Props {
   arrows?: boolean;
   /** Built-in dots (mobile only). */
   dots?: boolean;
+  /**
+   * Advance automatically: `true` = every 5 s, or a delay in ms. Pauses on hover and focus, stops after the
+   * user drags or clicks a control, and is off for visitors who prefer reduced motion.
+   */
+  autoplay?: boolean | number;
   class?: string;
   label?: string;
 }
@@ -31,15 +37,18 @@ const {
   gap = 25,
   arrows = true,
   dots = true,
+  autoplay = false,
   class: className,
   label = "Karuzela",
 } = Astro.props;
+
+const autoplayDelay = autoplay === true ? 5000 : autoplay || undefined;
 
 const arrowClass =
   "absolute top-1/2 -translate-y-1/2 p-1.5 rounded-full text-dark hover:bg-zinc-100 disabled:opacity-30 max-sm:hidden [&>svg]:size-6";
 ---
 
-<slider-carousel class="block" data-options={JSON.stringify(options)}>
+<slider-carousel class="block" data-options={JSON.stringify(options)} data-autoplay={autoplayDelay}>
   <section
     class:list={["relative", className]}
     aria-label={label}
@@ -49,23 +58,21 @@ const arrowClass =
     <slot name="before-slides" />
 
     <div class="overflow-hidden" data-slider-viewport>
-      <div class="flex touch-pan-y *:min-w-0 *:shrink-0 *:basis-full *:mr-(--gap) sm:*:basis-(--slide-size)">
+      <div class="flex touch-pan-y *:mr-(--gap) *:min-w-0 *:shrink-0 *:basis-full sm:*:basis-(--slide-size)">
         <slot />
       </div>
     </div>
 
-    {
-      arrows && (
-        <>
-          <button type="button" class:list={[arrowClass, "-left-10"]} aria-label="Poprzedni slajd" data-slider-prev>
-            <ArrowBack />
-          </button>
-          <button type="button" class:list={[arrowClass, "-right-10"]} aria-label="Następny slajd" data-slider-next>
-            <ArrowForward />
-          </button>
-        </>
-      )
-    }
+    {arrows && (
+      <>
+        <button type="button" class:list={[arrowClass, "-left-10"]} aria-label="Poprzedni slajd" data-slider-prev>
+          <ArrowBack />
+        </button>
+        <button type="button" class:list={[arrowClass, "-right-10"]} aria-label="Następny slajd" data-slider-next>
+          <ArrowForward />
+        </button>
+      </>
+    )}
 
     <!-- Dot buttons are generated in the script (one per scroll snap) -->
     {dots && <div class="flex justify-center gap-1 pt-1 pb-5 sm:hidden" data-slider-dots />}
@@ -76,6 +83,7 @@ const arrowClass =
 
 <script>
   import EmblaCarousel, { type EmblaCarouselType, type EmblaOptionsType } from "embla-carousel";
+  import Autoplay from "embla-carousel-autoplay";
 
   // Defaults for every slider on the site; per-slider `options` override them.
   const defaults: EmblaOptionsType = {
@@ -93,14 +101,17 @@ const arrowClass =
     connectedCallback() {
       const viewport = this.querySelector<HTMLElement>("[data-slider-viewport]")!;
       const options = { ...defaults, ...JSON.parse(this.dataset.options || "{}") };
-      const embla = (this.embla = EmblaCarousel(viewport, options));
+      const delay = Number(this.dataset.autoplay);
+      const plugins = delay && !reducedMotion.matches ? [Autoplay({ delay, stopOnMouseEnter: true })] : [];
+      const embla = EmblaCarousel(viewport, options, plugins);
+      this.embla = embla;
 
       // Any element with these attributes inside the slider works as an arrow — built-in or custom.
       const prevs = this.querySelectorAll<HTMLButtonElement>("[data-slider-prev]");
       const nexts = this.querySelectorAll<HTMLButtonElement>("[data-slider-next]");
       const controls = [...prevs, ...nexts];
-      prevs.forEach((b) => b.addEventListener("click", () => embla.scrollPrev(reducedMotion.matches)));
-      nexts.forEach((b) => b.addEventListener("click", () => embla.scrollNext(reducedMotion.matches)));
+      for (const b of prevs) b.addEventListener("click", () => embla.scrollPrev(reducedMotion.matches));
+      for (const b of nexts) b.addEventListener("click", () => embla.scrollNext(reducedMotion.matches));
 
       const dotsBox = this.querySelector<HTMLElement>("[data-slider-dots]");
       let dots: HTMLButtonElement[] = [];
@@ -120,22 +131,22 @@ const arrowClass =
 
       const labelSlides = () => {
         const slides = embla.slideNodes();
-        slides.forEach((slide, i) => {
+        for (const [i, slide] of slides.entries()) {
           slide.role = "group";
           slide.ariaRoleDescription = "slajd";
           slide.ariaLabel = `${i + 1} z ${slides.length}`;
-        });
+        }
       };
 
       const update = () => {
         const selected = embla.selectedScrollSnap();
-        dots.forEach((dot, i) => (dot.ariaCurrent = i === selected ? "true" : null));
-        prevs.forEach((b) => (b.disabled = !embla.canScrollPrev()));
-        nexts.forEach((b) => (b.disabled = !embla.canScrollNext()));
+        for (const [i, dot] of dots.entries()) dot.ariaCurrent = i === selected ? "true" : null;
+        for (const b of prevs) b.disabled = !embla.canScrollPrev();
+        for (const b of nexts) b.disabled = !embla.canScrollNext();
 
         // Nothing to scroll (all slides fit): hide the controls.
         const scrollable = embla.scrollSnapList().length > 1;
-        [...controls, dotsBox].forEach((el) => el && (el.hidden = !scrollable));
+        for (const el of [...controls, dotsBox]) if (el) el.hidden = !scrollable;
       };
 
       const setup = () => {

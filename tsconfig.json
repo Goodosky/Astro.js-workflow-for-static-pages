@@ -11,7 +11,8 @@
       "@scripts/*": ["./src/scripts/*"],
       "@images/*": ["./src/assets/images/*"],
       "@icons/*": ["./src/icons/*"],
-      "@lib/*": ["./src/lib/*"]
+      "@lib/*": ["./src/lib/*"],
+      "@site": ["./src/site.ts"]
     }
   }
 }

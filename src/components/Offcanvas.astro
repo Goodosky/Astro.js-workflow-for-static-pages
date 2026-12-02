@@ -28,12 +28,18 @@ const staticFrom = {
 }[breakpoint];
 ---
 
-<button type="button" class={hiddenFrom} popovertarget={id} aria-label="Przełącz menu">
+<!-- The default icon needs a label; a custom toggler is labelled by its own text. -->
+<button
+  type="button"
+  class={hiddenFrom}
+  popovertarget={id}
+  aria-label={Astro.slots.has("toggler") ? undefined : "Przełącz menu"}
+>
   <slot name="toggler">
-    <span class="block p-2 space-y-2">
-      <span class="block w-8 h-0.5 bg-dark"></span>
-      <span class="block w-8 h-0.5 bg-dark"></span>
-      <span class="block w-8 h-0.5 bg-dark"></span>
+    <span class="block space-y-2 p-2">
+      <span class="block h-0.5 w-8 bg-dark"></span>
+      <span class="block h-0.5 w-8 bg-dark"></span>
+      <span class="block h-0.5 w-8 bg-dark"></span>
     </span>
   </slot>
 </button>
@@ -43,21 +49,21 @@ const staticFrom = {
   popover
   data-offcanvas={`(width >= ${breakpoints[breakpoint]})`}
   class:list={[
-    "hidden open:flex flex-col fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-full overflow-y-auto bg-white px-5 shadow-2xl",
-    "translate-x-full open:translate-x-0 starting:open:translate-x-full transition-[translate,display,overlay] duration-300 transition-discrete",
+    "fixed inset-y-0 right-0 left-auto m-0 hidden h-dvh max-h-none w-80 max-w-full flex-col overflow-y-auto bg-white px-5 shadow-2xl open:flex",
+    "translate-x-full transition-[translate,display,overlay] transition-discrete duration-300 open:translate-x-0 starting:open:translate-x-full",
     "backdrop:bg-neutral-900/50",
     staticFrom,
   ]}
 >
-  <div class:list={["flex justify-between items-center pt-4 pb-3 mb-5 border-b border-neutral-200", hiddenFrom]}>
-    <span class="text-2xl font-bold text-header font-header">{title}</span>
+  <div class:list={["mb-5 flex items-center justify-between border-b border-neutral-200 pt-4 pb-3", hiddenFrom]}>
+    <span class="font-header text-2xl font-bold text-header">{title}</span>
 
     <button
       type="button"
       popovertarget={id}
       popovertargetaction="hide"
       autofocus
-      class="rounded-sm size-9 shrink-0 flex-center text-zinc-700 bg-zinc-100"
+      class="size-9 shrink-0 rounded-sm bg-zinc-100 text-zinc-700 flex-center"
       aria-label="Zamknij"
     >
       <Close class="size-7" />

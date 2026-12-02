@@ -25,16 +25,16 @@ const { title, id = uid("modal") } = Astro.props;
   id={id}
   closedby="any"
   aria-labelledby={`${id}-title`}
-  class="m-auto w-[min(90%,800px)] max-h-[95dvh] bg-white overflow-y-auto opacity-0 scale-95 transition-[opacity,scale,display,overlay] duration-200 transition-discrete open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 backdrop:bg-neutral-900/50"
+  class="m-auto max-h-[95dvh] w-[min(90%,800px)] scale-95 overflow-y-auto bg-white opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-200 backdrop:bg-neutral-900/50 open:scale-100 open:opacity-100 starting:open:scale-95 starting:open:opacity-0"
 >
-  <div class="flex items-center p-4 bg-dark dark">
-    <h2 id={`${id}-title`} class="w-full mb-0 text-2xl">{title}</h2>
+  <div class="flex items-center bg-dark p-4 on-dark">
+    <h2 id={`${id}-title`} class="mb-0 w-full text-2xl">{title}</h2>
 
     <button
       type="button"
       commandfor={id}
       command="close"
-      class="rounded-sm size-9 shrink-0 flex-center text-zinc-700 bg-zinc-100"
+      class="size-9 shrink-0 rounded-sm bg-zinc-100 text-zinc-700 flex-center"
       aria-label="Zamknij"
     >
       <Close class="size-7" />
