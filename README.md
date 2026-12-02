@@ -71,16 +71,18 @@ This renders a real `<img>` with `srcset` behind the content, so only the size t
 
 ## Icons
 
-We use [Astro Icon](https://www.astroicon.dev/) with [Iconify](https://icon-sets.iconify.design/) sets. Each set is installed as a package (`@iconify-json/mdi`, `@iconify-json/ic`, …). Only the icons you use end up in the HTML.
+Icons are plain `.svg` files in `src/icons/`, imported as components ([Astro SVG components](https://docs.astro.build/en/guides/images/#svg-components)). The SVG is inlined into the HTML, so it inherits `currentColor` and can be sized with Tailwind classes.
 
 ```astro
 ---
-import { Icon } from "astro-icon/components";
+import Facebook from "@icons/facebook.svg";
 ---
 
-<Icon name="mdi:facebook" />   <!-- needs: npm i @iconify-json/mdi -->
-<Icon name="my-icon" />        <!-- local file: src/icons/my-icon.svg -->
+<Facebook class="size-8 text-primary" />
+<Facebook size={32} />   <!-- sets width and height -->
 ```
+
+To add an icon, find it on [Iconify](https://icon-sets.iconify.design/) (or any other source), download the SVG into `src/icons/`, and make sure it uses `currentColor` for its fill or stroke. Keep `width="1em" height="1em"` so it scales with the font size by default.
 
 ## Components
 

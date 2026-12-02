@@ -1,12 +1,9 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
-import icon from "astro-icon";
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  integrations: [icon()],
-
   // Self-hosted fonts: downloaded at build time, served from /_astro/fonts,
   // with preload links and size-adjusted fallbacks (less layout shift).
   // Swap provider/name per project. Add more entries for more families.

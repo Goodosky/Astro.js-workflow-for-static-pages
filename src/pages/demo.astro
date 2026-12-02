@@ -1,6 +1,12 @@
 ---
 import { Picture } from "astro:assets";
-import { Icon } from "astro-icon/components";
+import ArrowBack from "@icons/arrow-back.svg";
+import ArrowForward from "@icons/arrow-forward.svg";
+import Facebook from "@icons/facebook.svg";
+import Instagram from "@icons/instagram.svg";
+import Pinterest from "@icons/pinterest.svg";
+import Tiktok from "@icons/tiktok.svg";
+import Twitter from "@icons/twitter.svg";
 import BackgroundImage from "@components/BackgroundImage.astro";
 import Collapse from "@components/Collapse.astro";
 import Lightbox from "@components/Lightbox.astro";
@@ -42,11 +48,11 @@ import demoImg from "@images/demo-img.jpg";
   <section class="container py-4 lg:py-8">
     <h2>Icons:</h2>
     <div class="flex gap-2 text-secondary [&_svg]:size-16 [&_svg:hover]:text-dark">
-      <Icon name="mdi:facebook" />
-      <Icon name="mdi:twitter" />
-      <Icon name="mdi:instagram" />
-      <Icon name="mdi:pinterest" />
-      <Icon name="ic:baseline-tiktok" />
+      <Facebook />
+      <Twitter />
+      <Instagram />
+      <Pinterest />
+      <Tiktok />
     </div>
   </section>
 
@@ -140,13 +146,10 @@ import demoImg from "@images/demo-img.jpg";
         slot="after-slides"
       >
         <button class="px-2 py-1 splide__arrow splide__arrow--prev">
-          <Icon name="ic:outline-arrow-back-ios" class="text-white w-7 h-7" />
+          <ArrowBack class="text-white w-7 h-7" />
         </button>
         <button class="px-2 py-1 splide__arrow splide__arrow--next">
-          <Icon
-            name="ic:outline-arrow-forward-ios"
-            class="text-white w-7 h-7"
-          />
+          <ArrowForward class="text-white w-7 h-7" />
         </button>
       </div>
     </Slider>

@@ -6,7 +6,7 @@
  * Built on the native Popover API (popovertarget): top layer, Esc and
  * click-outside to close, focus return. All without our JS.
  */
-import { Icon } from "astro-icon/components";
+import Close from "@icons/close.svg";
 import { uid } from "@lib/uid";
 import { breakpoints, type Breakpoint } from "@lib/breakpoints";
 
@@ -60,7 +60,7 @@ const staticFrom = {
       class="rounded-sm size-9 shrink-0 flex-center text-zinc-700 bg-zinc-100"
       aria-label="Zamknij"
     >
-      <Icon name="ion:close-outline" class="size-7" />
+      <Close class="size-7" />
     </button>
   </div>
 

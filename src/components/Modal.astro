@@ -4,7 +4,7 @@
  * top layer and ::backdrop all come from the browser. Opening/closing uses
  * Invoker Commands (commandfor/command), so it works without our JS.
  */
-import { Icon } from "astro-icon/components";
+import Close from "@icons/close.svg";
 import { uid } from "@lib/uid";
 
 interface Props {
@@ -37,7 +37,7 @@ const { title, id = uid("modal") } = Astro.props;
       class="rounded-sm size-9 shrink-0 flex-center text-zinc-700 bg-zinc-100"
       aria-label="Zamknij"
     >
-      <Icon name="ion:close-outline" class="size-7" />
+      <Close class="size-7" />
     </button>
   </div>
 

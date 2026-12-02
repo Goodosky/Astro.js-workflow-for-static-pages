@@ -4,7 +4,7 @@
  * Same `group` = exclusive accordion (only one open), via the native `name` attribute.
  * Open/close is animated where the browser supports `interpolate-size`; elsewhere it opens instantly.
  */
-import { Icon } from "astro-icon/components";
+import ChevronDown from "@icons/chevron-down.svg";
 import type { HTMLAttributes } from "astro/types";
 
 interface Props extends HTMLAttributes<"details"> {
@@ -26,8 +26,7 @@ const { title, group, expanded = false, class: className, ...attrs } = Astro.pro
     class="flex items-center justify-between w-full px-4 py-3 list-none bg-primary gap-x-3 sm:py-4 sm:gap-x-4 [&::-webkit-details-marker]:hidden"
   >
     <span class="text-base font-bold text-white font-header sm:text-xl">{title}</span>
-    <Icon
-      name="ic:round-keyboard-arrow-down"
+    <ChevronDown
       class="transition-transform duration-300 text-dark size-9 shrink-0 group-open:rotate-180"
     />
   </summary>

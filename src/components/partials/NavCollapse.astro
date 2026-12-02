@@ -4,7 +4,7 @@
  * Mobile: accordion (native <details>, one open at a time).
  * Desktop (from `breakpoint`): opens on hover, click and keyboard; closes on Esc / click outside.
  */
-import { Icon } from "astro-icon/components";
+import NavArrowDown from "@icons/nav-arrow-down.svg";
 import { breakpoints, type Breakpoint } from "@lib/breakpoints";
 
 interface Props {
@@ -29,8 +29,7 @@ const dropdownFrom = {
   <details name="nav-collapse" class="group" data-nav-collapse={`(width >= ${breakpoints[breakpoint]})`}>
     <summary class="flex items-center justify-between w-full list-none gap-x-1 [&::-webkit-details-marker]:hidden">
       {title}
-      <Icon
-        name="iconoir:nav-arrow-down"
+      <NavArrowDown
         class="w-6 transition-transform duration-300 lg:w-5 group-open:-rotate-180"
       />
     </summary>
