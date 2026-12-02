@@ -1,27 +1,67 @@
-# 🚀 Astro.js - workflow for static pages
+# Astro workflow for static pages
 
-My workflow for building static pages for stronkadlaciebie.pl clients.
-Astro 7 + Tailwind CSS 4. No UI framework: components are `.astro` files, and interactivity uses native HTML features plus small vanilla scripts.
+A starter for static client sites built at [stronkadlaciebie.pl](https://stronkadlaciebie.pl): **Astro 7 + Tailwind CSS 4**, no UI framework. Components are plain `.astro` files, and interactivity comes from native HTML (`<details>`, `<dialog>`, Popover API, Invoker Commands) plus small vanilla scripts.
 
-👉 Default styles for headings, paragraphs, buttons, etc.
-👉 Self-hosted fonts with preload and fallback metrics (Astro Fonts API)
-👉 Responsive images with `srcset`/`sizes`, AVIF/WebP and lazy loading (built-in `astro:assets`)
-👉 Inline SVG icons with a one-line component
-👉 Ready components: collapse/accordion, modal, offcanvas, nav dropdown/megamenu, slider, lightbox, background image
-👉 HTML split into components (e.g. header and footer in separate files)
-👉 SEO basics: per-page title/description, canonical, Open Graph image, structured data (JSON-LD), sitemap, `robots.txt`, 404 page
-👉 One file for per-client data (`src/site.ts`): name, URL, contact details, social links, navigation, form endpoint
-👉 Contact form with background sending, and a privacy policy page skeleton (RODO)
-👉 Instant page loads: links are prerendered on hover (Speculation Rules) and pages cross-fade (View Transitions), no JS
-👉 Formatting and linting with [Biome](https://biomejs.dev), including Tailwind class sorting, checked by Lefthook git hooks
+- **One file per client**: name, URL, contact details, address, social links, navigation and form endpoint live in `src/site.ts`.
+- **Ready components**: collapse/accordion, modal, offcanvas, nav dropdown/megamenu, slider, lightbox, background image, contact form.
+- **Fast by default**: self-hosted fonts with preload and fallback metrics, responsive AVIF/WebP images, links prerendered on hover (Speculation Rules), cross-fading pages (View Transitions). No client-side framework.
+- **SEO basics**: per-page title and description, canonical URL, Open Graph image, JSON-LD structured data, sitemap, `robots.txt`, 404 page.
+- **Polish-market extras**: contact form and a privacy policy page skeleton (RODO).
+- **Tooling**: [Biome](https://biomejs.dev) formats, lints and sorts Tailwind classes; [Lefthook](https://lefthook.dev) runs it on commit and runs the build on push.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [New project checklist](#new-project-checklist)
+- [Project structure](#project-structure)
+- [Pages and SEO](#pages-and-seo)
+- [Navigation](#navigation)
+- [Images](#images)
+- [Icons](#icons)
+- [Components](#components)
+- [Formatting, linting and git hooks](#formatting-linting-and-git-hooks)
+
+## Quick start
+
+Requires Node 22.12+.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command           | Action                                       |
+| :---------------- | :------------------------------------------- |
+| `npm install`     | Install dependencies and the git hooks       |
+| `npm run dev`     | Start the dev server at `localhost:4321`     |
+| `npm run check`   | Type-check, then lint and check formatting   |
+| `npm run fix`     | Format, sort Tailwind classes, apply fixes   |
+| `npm run build`   | Type-check, then build the site to `./dist/` |
+| `npm run preview` | Preview the build locally                    |
+
+Open `/demo/` in the dev server to see every component in action.
+
+## New project checklist
+
+1. **Site data**: fill in `src/site.ts`: production URL, name, description, `businessType`, contact details and address, `formAction`, social links and `nav`. The header, footer, SEO tags, structured data, contact form, sitemap and `robots.txt` all read from it.
+2. **Brand assets**: replace
+   - `src/assets/images/logo.png`
+   - `src/assets/images/og-default.jpg`: default share image, 1200×630
+   - `public/favicon.svg`
+   - `public/apple-touch-icon.png`: 180×180, no transparency
+3. **Theme**: set colors, fonts and breakpoints in the `@theme` block of `src/assets/styles/global.css` (Tailwind 4 has no `tailwind.config.js`).
+4. **Font**: in `astro.config.mjs` → `fonts`, set `name` to any [Fontsource](https://fontsource.org) font. Fonts are downloaded at build time and served from your own domain. If you rename `cssVariable`, update it in `global.css` and in `<Font />` in `src/layouts/Layout.astro` too.
+5. **Base styles**: adjust headings, paragraphs and buttons in `global.css`. Button colors pass WCAG AA contrast with the demo palette; re-check them after changing colors.
+6. **Privacy policy**: fill in the placeholders in `src/pages/polityka-prywatnosci.astro` (linked from the footer and the contact form).
+7. **Before going live**: delete `src/pages/demo.astro` and `src/assets/images/demo/`, and replace the placeholder links in `site.nav`.
 
 ## Project structure
 
 ```
 src/
 ├── site.ts               # per-client data: name, URL, contact, socials, nav, form endpoint
-├── pages/                # one file per route
-├── layouts/Layout.astro  # <head>, SEO tags, header and footer
+├── pages/                # one file per route (index, contact, privacy policy, 404, demo, robots.txt)
+├── layouts/Layout.astro  # <head>, SEO tags, structured data, header and footer
 ├── components/
 │   ├── layout/           # Header, Footer, NavCollapse, Socials
 │   └── ui/               # Collapse, Modal, Offcanvas, Slider, Lightbox, BackgroundImage, ContactForm
@@ -34,30 +74,6 @@ src/
 
 Import anything under `src/` through the `@/` alias, e.g. `import Modal from "@/components/ui/Modal.astro";`.
 
-## Commands
-
-Requires Node 22.12+.
-
-| Command           | Action                                       |
-| :---------------- | :------------------------------------------- |
-| `npm install`     | Install dependencies                         |
-| `npm run dev`     | Start the dev server at `localhost:4321`     |
-| `npm run check`   | Type-check, then lint and check formatting   |
-| `npm run fix`     | Format, sort Tailwind classes, apply fixes   |
-| `npm run build`   | Type-check, then build the site to `./dist/` |
-| `npm run preview` | Preview the build locally                    |
-
-Docs: https://docs.astro.build
-
-## Before you start
-
-1. **Site data**: fill in `src/site.ts` (production URL, name, description, business type, contact details and address, form endpoint, social links, navigation). The header, footer, SEO tags, structured data, contact form, sitemap and `robots.txt` read from it. Replace `src/assets/images/logo.png`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180, no transparency) and `src/assets/images/og-default.jpg` (the default share image, 1200×630).
-2. **Theme**: set colors, fonts and breakpoints in the `@theme` block of `src/assets/styles/global.css` (Tailwind 4 has no `tailwind.config.js`).
-3. **Fonts**: set the font in `astro.config.mjs` → `fonts`. Fonts are downloaded at build time and served from your own domain. To change the font, change `name` (any [Fontsource](https://fontsource.org) font), then update the `cssVariable` used in `global.css` and in `<Font />` in `src/layouts/Layout.astro`.
-4. **Base styles**: adjust headings, paragraphs and buttons in `src/assets/styles/global.css`. Button colors pass WCAG AA contrast with the demo palette; re-check them when you change colors.
-5. **Privacy policy**: fill in the placeholders in `src/pages/polityka-prywatnosci.astro` (linked from the footer and the contact form).
-6. **Demo**: see `src/pages/demo.astro` for how every component works. Delete it and `src/assets/images/demo/` before going live.
-
 ## Pages and SEO
 
 Every page uses `Layout` and passes its own title and description:
@@ -66,19 +82,22 @@ Every page uses `Layout` and passes its own title and description:
 <Layout title="Oferta" description="What this page is about, up to ~160 characters.">
 ```
 
-- `title` renders as `Oferta | Site name`. Leave it out on the home page to show just the site name.
-- `image` sets the share image for that page (any imported image; cropped to 1200×630).
-- `noindex` keeps the page out of search results (`/404` uses it).
+| Prop          | Effect                                                                                             |
+| :------------ | :------------------------------------------------------------------------------------------------- |
+| `title`       | Renders as `Oferta \| Site name`. Leave it out on the home page to show just the name.             |
+| `description` | Meta description. Defaults to `site.description`.                                                  |
+| `image`       | Share image for this page (any imported image, cropped to 1200×630). Defaults to `og-default.jpg`. |
+| `noindex`     | Keeps the page out of search results (`/404` uses it).                                             |
 
 The sitemap (`/sitemap-index.xml`) and `/robots.txt` are generated at build time from `site.url`. Every page is in the sitemap; to leave one out, add a [`filter`](https://docs.astro.build/en/guides/integrations-guide/sitemap/#filter) to `sitemap()` in `astro.config.mjs` that compares the exact path.
 
-Every page also gets [structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) (JSON-LD) describing the business: `site.businessType`, name, contact details, address and social profiles from `src/site.ts`.
+Every page also gets [LocalBusiness structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) (JSON-LD) built from `src/site.ts`: `businessType`, name, contact details, address and social profiles.
 
 ### URLs
 
-Every page has one address ending with a slash, e.g. `/oferta/` (`trailingSlash: "always"` in `astro.config.mjs`), used by the canonical link and the sitemap. Write internal links the same way (`href="/oferta/"`); in `npm run dev`, `/oferta` without the slash shows a 404 so mistakes are easy to spot.
+Every page has one address, ending with a slash: `/oferta/` (`trailingSlash: "always"` in `astro.config.mjs`). The canonical link and the sitemap use it, so write internal links the same way (`href="/oferta/"`). In `npm run dev`, `/oferta` without the slash shows a 404, so mistakes are easy to spot.
 
-Pages build as `dist/oferta/index.html` (`build.format: "directory"`), which every host serves at `/oferta/` with no setup, and redirects `/oferta` to it on its own (Apache, LiteSpeed, nginx, Netlify, Cloudflare Pages, Vercel).
+Pages build as `dist/oferta/index.html` (`build.format: "directory"`). Every common host (Apache, LiteSpeed, nginx, Netlify, Cloudflare Pages, Vercel) serves that at `/oferta/` and redirects `/oferta` to it with no extra setup.
 
 ### Faster navigation
 
@@ -89,25 +108,21 @@ Both are set up in the layout and `global.css`, need no JavaScript, and are igno
 
 ## Navigation
 
-The menu items live in `src/site.ts` → `nav`: a plain link (`href`), a dropdown (`links`) or a megamenu (`columns`). The link to the current page gets `aria-current="page"` and is highlighted, and so is the dropdown that contains it.
+Menu items live in `site.nav` in `src/site.ts`. Each item is one of:
 
-The header switches from the mobile menu to the desktop nav at the `nav` breakpoint (`--breakpoint-nav` in `global.css`, also in `src/lib/breakpoints.ts`). It creates `nav:` and `max-nav:` variants for your own classes.
-
-## Contact form
-
-```astro
----
-import ContactForm from "@/components/ui/ContactForm.astro";
----
-
-<ContactForm />
+```ts
+{ label: "Oferta", href: "/oferta/" }                                  // plain link
+{ label: "Usługi", links: [{ label, href }, …] }                       // dropdown
+{ label: "Produkty", columns: [{ title, links: [{ label, href }, …] }] } // megamenu
 ```
 
-A static site can't receive form posts itself: set `formAction` in `src/site.ts` to a form backend (Formspree, Web3Forms, Netlify Forms, a WordPress endpoint…). The form is sent in the background and a success or error message appears under it; without JS it is a normal form post. Any 2xx response counts as success. Styles are in `src/assets/styles/contact-form.css`.
+The link to the current page gets `aria-current="page"` and is highlighted, and so is the dropdown that contains it.
+
+The header switches from the mobile menu to the desktop nav at the `nav` breakpoint (`--breakpoint-nav` in `global.css`, mirrored in `src/lib/breakpoints.ts`). Use the `nav:` and `max-nav:` variants to match it in your own classes.
 
 ## Images
 
-Use Astro's built-in `<Image />` and `<Picture />`. Put images in `src/assets/images/` and import them:
+Put images in `src/assets/images/`, import them, and use Astro's built-in `<Image />` and `<Picture />`:
 
 ```astro
 ---
@@ -125,8 +140,7 @@ import demoImg from "@/assets/images/demo/demo-img.jpg";
 <Image src={demoImg} alt="" layout="full-width" priority />
 ```
 
-Useful props: `layout` (`constrained` | `full-width` | `fixed` | `none`), `sizes`, `widths`, `priority`, `quality`, `fit`, `position`.
-Docs: https://docs.astro.build/en/guides/images/
+Useful props: `layout` (`constrained` | `full-width` | `fixed` | `none`), `sizes`, `widths`, `priority`, `quality`, `fit`, `position`. See the [Astro images guide](https://docs.astro.build/en/guides/images/).
 
 ### Background image
 
@@ -137,15 +151,15 @@ import bgImg from "@/assets/images/demo/bg-img.jpg";
 ---
 
 <BackgroundImage src={bgImg} overlay>
-  <div class="container py-10 on-dark">CONTENT HERE</div>
+  <div class="container on-dark py-10">CONTENT HERE</div>
 </BackgroundImage>
 ```
 
-This renders a real `<img>` with `srcset` behind the content, so only the size the browser needs is downloaded. Add `priority` for a hero section.
+Renders a real `<img>` with `srcset` behind the content (not a CSS `background-image`), so only the size the browser needs is downloaded. `overlay` darkens the image for readable text, `on-dark` switches text to light colors, and `priority` is for a hero section.
 
 ## Icons
 
-Icons are plain `.svg` files in `src/assets/icons/`, imported as components ([Astro SVG components](https://docs.astro.build/en/guides/images/#svg-components)). The SVG is inlined into the HTML, so it inherits `currentColor` and can be sized with Tailwind classes.
+Icons are plain `.svg` files in `src/assets/icons/`, imported as [Astro SVG components](https://docs.astro.build/en/guides/images/#svg-components). The SVG is inlined into the HTML, so it inherits `currentColor` and can be sized with Tailwind classes:
 
 ```astro
 ---
@@ -158,12 +172,11 @@ import Facebook from "@/assets/icons/facebook.svg";
 <Facebook size={32} />
 ```
 
-To add an icon, find it on [Iconify](https://icon-sets.iconify.design/) (or any other source), download the SVG into `src/assets/icons/`, and make sure it uses `currentColor` for its fill or stroke. Keep `width="1em" height="1em"` so it scales with the font size by default.
+To add one, download the SVG (e.g. from [Iconify](https://icon-sets.iconify.design/)) into `src/assets/icons/`, make sure its fill or stroke uses `currentColor`, and keep `width="1em" height="1em"` so it scales with the font size by default.
 
 ## Components
 
-> Every component is a plain `.astro` file: site chrome (header, footer, nav, social links) in `src/components/layout/`, reusable building blocks in `src/components/ui/`. Edit them freely.
-> A component's `<script>` is bundled only into pages that use that component.
+Site chrome (header, footer, nav, social links) is in `src/components/layout/`; reusable building blocks are in `src/components/ui/`. They are plain `.astro` files, so edit them freely. A component's `<script>` is bundled only into pages that use it.
 
 ### Collapse / accordion
 
@@ -182,7 +195,7 @@ import Collapse from "@/components/ui/Collapse.astro";
 
 ### Modal
 
-Native `<dialog>`. The browser handles the focus trap, Esc, the backdrop and making the page behind it inert. Opening and closing works without our JavaScript (`commandfor`/`command` attributes). Click outside to close.
+Native `<dialog>`: the browser handles the focus trap, Esc, the backdrop and making the page behind it inert. Opening and closing use the `commandfor`/`command` attributes, so they need none of our JavaScript. A click outside closes it.
 
 ```astro
 ---
@@ -195,11 +208,11 @@ import Modal from "@/components/ui/Modal.astro";
 </Modal>
 ```
 
-You can also open a modal from anywhere: pass `id="my-modal"` and use `<button commandfor="my-modal" command="show-modal">`.
+To open a modal from anywhere else, give it an `id` (`<Modal id="my-modal" …>`) and use `<button commandfor="my-modal" command="show-modal">`.
 
 ### Offcanvas
 
-Below `breakpoint`, a toggler opens a slide-in panel (native Popover API: Esc and click-outside close it). From `breakpoint` up, the toggler is hidden and the content renders inline.
+Below `breakpoint` (default `lg`), the toggler opens a slide-in panel (native Popover API: Esc and a click outside close it). From `breakpoint` up, the toggler is hidden and the content renders inline.
 
 ```astro
 ---
@@ -218,7 +231,7 @@ import Offcanvas from "@/components/ui/Offcanvas.astro";
 
 ### Nav dropdown / megamenu
 
-The header builds these from `site.nav` (see [Navigation](#navigation)), so usually you don't use it directly. It goes inside the nav `<ul>`. On mobile it is an accordion. On desktop (from the `nav` breakpoint) it opens on hover and click, and closes on Esc or a click outside. A dropdown that would stick out of the screen (e.g. a wide megamenu) is shifted back in automatically.
+The header builds these from `site.nav` (see [Navigation](#navigation)), so you rarely use `NavCollapse` directly. It goes inside the nav `<ul>`. On mobile it is an accordion; from the `nav` breakpoint up it opens on hover and click, and closes on Esc or a click outside. A dropdown that would overflow the screen (e.g. a wide megamenu) is shifted back in automatically.
 
 ```astro
 <NavCollapse title="Offer">
@@ -229,13 +242,7 @@ The header builds these from `site.nav` (see [Navigation](#navigation)), so usua
 
 ### Slider
 
-[Embla Carousel](https://www.embla-carousel.com/). Embla is headless: the arrows, dots and ARIA live in `Slider.astro`.
-
-- `perView`: slides visible at once from `sm` up (one below `sm`). Default `1`.
-- `gap`: space between slides in px. Default `25`.
-- `arrows` / `dots`: built-in controls. Arrows show from `sm` up, dots below it. Both default `true`.
-- `autoplay`: `true` (every 5 s) or a delay in ms. Pauses on hover and focus, stops once the user drags or uses a control, and is off for visitors who prefer reduced motion.
-- `options`: [Embla options](https://www.embla-carousel.com/api/options/) (`loop`, `align`, `slidesToScroll`, `breakpoints`…). Site-wide defaults are in `defaults` in `Slider.astro`.
+Built on [Embla Carousel](https://www.embla-carousel.com/), which is headless: the arrows, dots and ARIA live in `Slider.astro`. Every direct child is a slide, so any element works (`<div>`, `<article>`, `<a>`…).
 
 ```astro
 ---
@@ -250,13 +257,21 @@ import Slider from "@/components/ui/Slider.astro";
 </Slider>
 ```
 
-Every direct child of the slider is a slide, so any element works (`<div>`, `<article>`, `<a>`…).
+| Prop       | Default      | Effect                                                                                                                                                          |
+| :--------- | :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `perView`  | `1`          | Slides visible at once from `sm` up (always one below `sm`).                                                                                                    |
+| `gap`      | `25`         | Space between slides, in px.                                                                                                                                    |
+| `arrows`   | `true`       | Built-in arrows, shown from `sm` up.                                                                                                                            |
+| `dots`     | `true`       | Built-in dots, shown below `sm`.                                                                                                                                |
+| `autoplay` | `false`      | `true` (every 5 s) or a delay in ms. Pauses on hover and focus, stops once the user drags or uses a control, and is off for visitors who prefer reduced motion. |
+| `options`  | `{}`         | [Embla options](https://www.embla-carousel.com/api/options/) (`loop`, `align`, `slidesToScroll`, `breakpoints`…), merged over the defaults in `Slider.astro`.   |
+| `label`    | `"Karuzela"` | Accessible name of the carousel.                                                                                                                                |
 
-Custom arrows for a single slider: set `arrows={false}` and add buttons with `data-slider-prev` / `data-slider-next` in `slot="before-slides"` or `slot="after-slides"`. There is an example in `demo.astro`. If every slide fits on screen, the arrows and dots are hidden.
+If every slide fits on screen, the arrows and dots are hidden. For custom arrows, set `arrows={false}` and add buttons with `data-slider-prev` / `data-slider-next` in `slot="before-slides"` or `slot="after-slides"` (example in `demo.astro`).
 
 ### Lightbox
 
-Native `<dialog>` plus Embla (the same library as the slider) for swiping. No extra dependency, and Embla is only downloaded when an image is first opened. Images with the same `gallery` can be browsed with arrows, ←/→ keys or a swipe. Esc or a click next to the image closes it. Without JS, the thumbnail links to the full-size image.
+Native `<dialog>` plus Embla for swiping (no extra dependency; Embla is downloaded only when an image is first opened). Images with the same `gallery` can be browsed with the arrows, the ←/→ keys or a swipe. Esc or a click next to the image closes it. Without JavaScript, the thumbnail links to the full-size image.
 
 ```astro
 ---
@@ -264,15 +279,30 @@ import Lightbox from "@/components/ui/Lightbox.astro";
 import demoImg from "@/assets/images/demo/demo-img.jpg";
 ---
 
-<Lightbox src={demoImg} alt="" gallery="gallery_name" sizes="(min-width: 640px) 50vw, 100vw" />
+<Lightbox src={demoImg} alt="Description" gallery="gallery_name" sizes="(min-width: 640px) 50vw, 100vw" />
 ```
 
-## Formatting and linting
+### Contact form
+
+```astro
+---
+import ContactForm from "@/components/ui/ContactForm.astro";
+---
+
+<ContactForm />
+```
+
+A static site can't receive form posts itself, so set `formAction` in `src/site.ts` to a form backend (Formspree, Web3Forms, Netlify Forms, a WordPress endpoint…). The form is sent in the background and a success or error message appears under it; any 2xx response counts as success. Without JavaScript it falls back to a normal form post. Styles are in `src/assets/styles/contact-form.css`; `src/pages/contact.astro` shows it in use.
+
+## Formatting, linting and git hooks
 
 [Biome](https://biomejs.dev) formats and lints `.astro`, `.ts`, `.css`, `.json` and `.md` files (config: `biome.json`). It also sorts Tailwind classes in the same order as Prettier's Tailwind plugin, using your theme from `global.css`.
 
-- `npm run fix` formats everything and sorts classes. `npm run check` only reports.
-- Git hooks ([Lefthook](https://lefthook.dev), config: `lefthook.yml`, installed by `npm install`): `pre-commit` runs Biome on staged files and re-stages the fixes; `pre-push` runs `biome ci`, `astro check` and the build. Skip once with `--no-verify`.
-- VS Code: install the recommended extensions (Astro, Biome, Tailwind CSS IntelliSense). `.vscode/settings.json` already makes Biome the formatter, formats on save and sorts classes on save.
+- `npm run fix` formats everything and sorts classes; `npm run check` only reports.
+- [Lefthook](https://lefthook.dev) git hooks (config: `lefthook.yml`, installed by `npm install`):
+  - `pre-commit` runs Biome on staged files and re-stages the fixes.
+  - `pre-push` runs `biome ci`, `astro check` and the build.
+  - Skip them once with `--no-verify`, or with `LEFTHOOK=0`.
+- **VS Code**: install the recommended extensions (Astro, Biome, Tailwind CSS IntelliSense). `.vscode/settings.json` already makes Biome the formatter and formats and sorts classes on save.
 
-Biome's support for `.astro` templates is marked experimental (`html.experimentalFullSupportEnabled`). It works on this repo, but complex `{…}` expressions in templates are sometimes indented oddly.
+Biome's `.astro` template support is experimental (`html.experimentalFullSupportEnabled`). It works on this repo, but complex `{…}` expressions in templates are sometimes indented oddly.
