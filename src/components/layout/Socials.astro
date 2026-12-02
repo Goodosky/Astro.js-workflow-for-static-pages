@@ -1,0 +1,40 @@
+---
+/** Social media icon links from `site.socials` (src/site.ts). */
+import Facebook from "@/assets/icons/facebook.svg";
+import Instagram from "@/assets/icons/instagram.svg";
+import Linkedin from "@/assets/icons/linkedin.svg";
+import Pinterest from "@/assets/icons/pinterest.svg";
+import Tiktok from "@/assets/icons/tiktok.svg";
+import X from "@/assets/icons/x.svg";
+import Youtube from "@/assets/icons/youtube.svg";
+import { site } from "@/site";
+
+interface Props {
+  class?: string;
+}
+
+const icons = {
+  facebook: { Icon: Facebook, label: "Facebook" },
+  instagram: { Icon: Instagram, label: "Instagram" },
+  linkedin: { Icon: Linkedin, label: "LinkedIn" },
+  pinterest: { Icon: Pinterest, label: "Pinterest" },
+  tiktok: { Icon: Tiktok, label: "TikTok" },
+  x: { Icon: X, label: "X" },
+  youtube: { Icon: Youtube, label: "YouTube" },
+};
+
+const links = Object.entries(site.socials) as [keyof typeof icons, string][];
+---
+
+<ul class:list={["flex items-center gap-x-3", Astro.props.class]}>
+  {links.map(([name, href]) => {
+    const { Icon, label } = icons[name];
+    return (
+      <li>
+        <a href={href} target="_blank" rel="noopener" aria-label={label}>
+          <Icon class="size-5" />
+        </a>
+      </li>
+    );
+  })}
+</ul>

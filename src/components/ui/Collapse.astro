@@ -1,0 +1,35 @@
+---
+/**
+ * Zero-JS collapse built on native <details>/<summary>.
+ * Same `group` = exclusive accordion (only one open), via the native `name` attribute.
+ * The open/close animation lives in global.css (shared with NavCollapse).
+ */
+import ChevronDown from "@/assets/icons/chevron-down.svg";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"details"> {
+  title: string;
+  group?: string;
+  expanded?: boolean;
+}
+
+const { title, group, expanded = false, class: className, ...attrs } = Astro.props;
+---
+
+<details
+  name={group}
+  open={expanded}
+  class:list={["group mb-5 w-full border border-primary shadow-xs lg:max-w-xl", className]}
+  {...attrs}
+>
+  <summary
+    class="flex w-full list-none items-center justify-between gap-x-3 bg-primary px-4 py-3 sm:gap-x-4 sm:py-4 [&::-webkit-details-marker]:hidden"
+  >
+    <span class="font-header text-base font-bold text-dark sm:text-xl">{title}</span>
+    <ChevronDown class="size-9 shrink-0 text-dark transition-transform duration-300 group-open:rotate-180" />
+  </summary>
+
+  <div class="px-5 py-3">
+    <slot />
+  </div>
+</details>

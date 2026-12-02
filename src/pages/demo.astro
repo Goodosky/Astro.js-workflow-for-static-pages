@@ -1,26 +1,35 @@
 ---
-import Collapse from "@components/Collapse.astro";
-import Lightbox from "@components/Lightbox.astro";
-import Offcanvas from "@components/Offcanvas.astro";
-import Slider from "@components/Slider.astro";
-import Layout from "@layouts/Layout.astro";
-import Slide from "@partials/Slide.astro";
-import { Icon } from "astro-icon";
-import { BackgroundPicture, Picture } from "astro-imagetools/components";
+import { Picture } from "astro:assets";
+import ArrowBack from "@/assets/icons/arrow-back.svg";
+import ArrowForward from "@/assets/icons/arrow-forward.svg";
+import Facebook from "@/assets/icons/facebook.svg";
+import Instagram from "@/assets/icons/instagram.svg";
+import Linkedin from "@/assets/icons/linkedin.svg";
+import Pinterest from "@/assets/icons/pinterest.svg";
+import Tiktok from "@/assets/icons/tiktok.svg";
+import X from "@/assets/icons/x.svg";
+import Youtube from "@/assets/icons/youtube.svg";
+import BackgroundImage from "@/components/ui/BackgroundImage.astro";
+import Collapse from "@/components/ui/Collapse.astro";
+import Lightbox from "@/components/ui/Lightbox.astro";
+import Modal from "@/components/ui/Modal.astro";
+import Offcanvas from "@/components/ui/Offcanvas.astro";
+import Slider from "@/components/ui/Slider.astro";
+import Layout from "@/layouts/Layout.astro";
+import bgImg from "@/assets/images/demo/bg-img.jpg";
+import demoImg from "@/assets/images/demo/demo-img.jpg";
 ---
 
-<Layout title="Site title" description="Site description">
+<Layout title="Demo" description="Every component of the template in one place." noindex>
   <!-- Hero -->
   <section class="bg-neutral-100">
     <div class="container py-8 lg:py-16">
       <h1>Stylebook H1</h1>
       <p class="lg:text-xl">
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Rem distinctio
-        perspiciatis hic error nesciunt libero ab asperiores odio delectus
-        nostrum id vero deleniti beatae alias earum vel laboriosam, sapiente
-        obcaecati nam, laudantium porro unde fugit. Dignissimos atque beatae
-        eligendi, molestiae praesentium deleniti suscipit at, eius aperiam sequi
-        sapiente reiciendis porro.
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Rem distinctio perspiciatis hic error nesciunt libero
+        ab asperiores odio delectus nostrum id vero deleniti beatae alias earum vel laboriosam, sapiente obcaecati nam,
+        laudantium porro unde fugit. Dignissimos atque beatae eligendi, molestiae praesentium deleniti suscipit at, eius
+        aperiam sequi sapiente reiciendis porro.
       </p>
     </div>
   </section>
@@ -29,20 +38,22 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
   <section class="container py-4 lg:py-8">
     <h2>Buttons:</h2>
     <div class="flex gap-5 max-sm:flex-col">
-      <a href="#" class="btn-primary">.btn-primary class</a>
-      <a href="#" class="btn-secondary">.btn-secondary class</a>
+      <a href="/contact/" class="btn-primary">.btn-primary class</a>
+      <a href="/contact/" class="btn-secondary">.btn-secondary class</a>
     </div>
   </section>
 
   <!-- Icons -->
   <section class="container py-4 lg:py-8">
     <h2>Icons:</h2>
-    <div class="flex gap-2 text-secondary [&_svg]:w-16 hover:[&_svg]:text-dark">
-      <Icon name="mdi:facebook" />
-      <Icon name="mdi:twitter" />
-      <Icon name="mdi:instagram" />
-      <Icon name="mdi:pinterest" />
-      <Icon name="ic:baseline-tiktok" />
+    <div class="flex gap-2 text-secondary [&_svg]:size-16 [&_svg:hover]:text-dark">
+      <Facebook />
+      <Instagram />
+      <Linkedin />
+      <Youtube />
+      <X />
+      <Pinterest />
+      <Tiktok />
     </div>
   </section>
 
@@ -50,29 +61,33 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
   <section class="container py-4 lg:py-8">
     <h2>Collapses:</h2>
     <Collapse title="Lorem ipsum dolor sit amet">
-      Lorem ipsum dolor sit amet consectetur adipisicing elit. Est commodi,
-      dolore, dolores fuga repellendus a omnis, vitae totam quibusdam earum
-      rerum corporis itaque? Inventore repudiandae laborum perspiciatis aperiam
-      ex dolorum?
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Est commodi, dolore, dolores fuga repellendus a omnis,
+      vitae totam quibusdam earum rerum corporis itaque? Inventore repudiandae laborum perspiciatis aperiam ex dolorum?
     </Collapse>
 
     <p>Grouped collapses (accordion):</p>
     <Collapse title="Accordion item 1" group="groupName">
-      Lorem ipsum dolor sit amet consectetur adipisicing elit. Est commodi,
-      dolore, dolores fuga repellendus a omnis, vitae totam quibusdam earum
-      rerum corporis itaque? Inventore repudiandae laborum perspiciatis aperiam
-      ex dolorum?
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Est commodi, dolore, dolores fuga repellendus a omnis,
+      vitae totam quibusdam earum rerum corporis itaque? Inventore repudiandae laborum perspiciatis aperiam ex dolorum?
     </Collapse>
     <Collapse title="Accordion item 2" group="groupName">
-      <span class="block mb-4">
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Est commodi,
-        dolore, dolores fuga repellendus a omnis, vitae totam quibusdam earum
-        rerum corporis itaque? Inventore repudiandae laborum perspiciatis
-        aperiam ex dolorum?
+      <span class="mb-4 block">
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Est commodi, dolore, dolores fuga repellendus a omnis,
+        vitae totam quibusdam earum rerum corporis itaque? Inventore repudiandae laborum perspiciatis aperiam ex
+        dolorum?
       </span>
 
-      <a href="#" class="btn-secondary">btn inside collapse</a>
+      <a href="/contact/" class="btn-secondary">btn inside collapse</a>
     </Collapse>
+  </section>
+
+  <!-- Modal -->
+  <section class="container py-4 lg:py-8">
+    <h2>Modal:</h2>
+    <Modal title="Modal title">
+      <p>Native &lt;dialog&gt;: Esc, click outside, focus trap and scroll lock work out of the box.</p>
+      <Collapse title="Collapse inside modal">Nested content</Collapse>
+    </Modal>
   </section>
 
   <!-- Offcanvas -->
@@ -80,13 +95,10 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
     <h2>Offcanvas:</h2>
     <Offcanvas title="Sidebar header" breakpoint="lg">
       <!-- Toggler (visible only up to breakpoint size)-->
-      <div slot="toggler" class="btn-primary">Sidebar toggler</div>
+      <span slot="toggler" class="btn-primary">Sidebar toggler</span>
 
       <!-- Sidebar content (it will be normal list on devices larger than value of "breakpoint" attribute) -->
-      <div>
-        Offcanvas content (this offcanvas works only for devices smaller than lg
-        breakpoint)
-      </div>
+      <div>Offcanvas content (this offcanvas works only for devices smaller than lg breakpoint)</div>
     </Offcanvas>
   </section>
 
@@ -94,55 +106,46 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
   <section class="container py-4 lg:py-8">
     <h2>Slider:</h2>
     <h3>Default:</h3>
-    <Slider options={{ perPage: 3 }} class="mb-5">
-      <Slide class="p-5 bg-primary flex-center text-dark">First slide</Slide>
-      <Slide class="p-5 bg-primary flex-center text-dark">Second slide</Slide>
-      <Slide class="p-5 bg-primary flex-center text-dark">Third slide</Slide>
+    <Slider perView={3} class="mb-5">
+      <div class="bg-primary p-5 text-dark flex-center">First slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Second slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Third slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Fourth slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Fifth slide</div>
+    </Slider>
+
+    <h3>Autoplay (every 3 s):</h3>
+    <Slider perView={2} autoplay={3000} class="mb-5">
+      <div class="bg-primary p-5 text-dark flex-center">First slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Second slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Third slide</div>
     </Slider>
 
     <h3>Custom arrows:</h3>
-    <Slider
-      options={{
-        perPage: 2,
-        pagination: false,
-        breakpoints: {
-          640: {
-            perPage: 1,
-            arrows: true,
-            pagination: false,
-          },
-        },
-      }}
-    >
+    <Slider perView={2} arrows={false} dots={false}>
       <!-- Slides -->
-      <Slide class="p-5 bg-primary flex-center text-dark">First slide</Slide>
-      <Slide class="p-5 bg-primary flex-center text-dark">Second slide</Slide>
-      <Slide class="p-5 bg-primary flex-center text-dark">Third slide</Slide>
+      <div class="bg-primary p-5 text-dark flex-center">First slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Second slide</div>
+      <div class="bg-primary p-5 text-dark flex-center">Third slide</div>
 
-      <!-- Arrows -->
-      <div
-        class="inline-block p-1 mt-2 divide-x splide__arrows bg-secondary"
-        slot="after-slides"
-      >
-        <button class="px-2 py-1 splide__arrow splide__arrow--prev">
-          <Icon name="ic:outline-arrow-back-ios" class="text-white w-7 h-7" />
+      <!-- Arrows: any element with data-slider-prev / data-slider-next -->
+      <div class="mt-2 inline-block divide-x bg-secondary p-1" slot="after-slides">
+        <button type="button" class="px-2 py-1 disabled:opacity-30" aria-label="Poprzedni slajd" data-slider-prev>
+          <ArrowBack class="h-7 w-7 text-white" />
         </button>
-        <button class="px-2 py-1 splide__arrow splide__arrow--next">
-          <Icon
-            name="ic:outline-arrow-forward-ios"
-            class="text-white w-7 h-7"
-          />
+        <button type="button" class="px-2 py-1 disabled:opacity-30" aria-label="Następny slajd" data-slider-next>
+          <ArrowForward class="h-7 w-7 text-white" />
         </button>
       </div>
     </Slider>
   </section>
 
   <!-- Dark section -->
-  <section class="py-10 bg-dark">
-    <div class="container dark">
-      <h2>Its dark section</h2>
+  <section class="bg-dark py-10">
+    <div class="container on-dark">
+      <h2>It's a dark section</h2>
       <p>
-        Use .container dark insted .container to have light font colors etc...
+        Add <code>on-dark</code> to a wrapper (e.g. <code>container on-dark</code>) for light text, headings and links.
       </p>
     </div>
   </section>
@@ -150,51 +153,37 @@ import { BackgroundPicture, Picture } from "astro-imagetools/components";
   <!-- Responsive images -->
   <section class="container">
     <h2 class="mt-16 mb-8">Responsive images:</h2>
-    <code class="block mb-3"
-      >{'<Picture src="/src/assets/images/demo-img.jpg" alt="" />'}</code
-    >
-    <div class="grid grid-cols-2 gap-10">
-      <Picture src="/src/assets/images/demo-img.jpg" alt="" />
-      <Picture src="/src/assets/images/demo-img.jpg" alt="" />
+    <code class="mb-3 block">
+      {'<Picture src={demoImg} alt="" formats={["avif", "webp"]} sizes="(min-width: 640px) 50vw, 100vw" />'}
+    </code>
+    <div class="grid gap-10 sm:grid-cols-2">
+      <Picture src={demoImg} alt="" formats={["avif", "webp"]} sizes="(min-width: 640px) 50vw, 100vw" />
+      <Picture src={demoImg} alt="" formats={["avif", "webp"]} sizes="(min-width: 640px) 50vw, 100vw" />
     </div>
   </section>
 
   <!-- Lightbox -->
   <section class="container">
     <h2 class="mt-16 mb-8">Lightbox:</h2>
-    <code class="block mb-3">
-      {
-        '<Lightbox src="/src/assets/images/demo-img.jpg" alt="" gallery="gallery_name" />'
-      }
+    <code class="mb-3 block">
+      {'<Lightbox src={demoImg} alt="" gallery="gallery_name" />'}
     </code>
-    <div class="grid grid-cols-2 gap-10">
-      <Lightbox
-        src="/src/assets/images/demo-img.jpg"
-        alt=""
-        gallery="gallery_name"
-      />
-      <Lightbox
-        src="/src/assets/images/demo-img.jpg"
-        alt=""
-        gallery="gallery_name"
-      />
+    <div class="grid gap-10 sm:grid-cols-2">
+      <Lightbox src={demoImg} alt="" gallery="gallery_name" sizes="(min-width: 640px) 50vw, 100vw" />
+      <Lightbox src={bgImg} alt="" gallery="gallery_name" sizes="(min-width: 640px) 50vw, 100vw" />
     </div>
   </section>
 
   <!-- Background image -->
-  <BackgroundPicture src="/src/assets/images/bg-img.jpg">
-    <div class="container py-10 mt-16 dark relative">
+  <BackgroundImage src={bgImg} overlay class="mt-16">
+    <div class="container py-10 on-dark">
       <h2>Background image</h2>
-      <code class="block mb-3"
-        >{'<BackgroundPicture src="/src/assets/images/bg-img.jpg">'}</code
-      >
+      <code class="mb-3 block">{"<BackgroundImage src={bgImg} overlay>"}</code>
       <p class="max-w-[900px]">
-        Use BackgroundPicture coomponent. Lorem ipsum dolor sit amet consectetur
-        adipisicing elit. Rem distinctio perspiciatis hic error nesciunt libero
-        ab asperiores odio delectus nostrum id vero deleniti beatae alias earum
-        vel laboriosam, sapiente obcaecati nam, laudantium porro unde fugit.
-        Dignissimos atque beatae eligendi.
+        Use the BackgroundImage component. Lorem ipsum dolor sit amet consectetur adipisicing elit. Rem distinctio
+        perspiciatis hic error nesciunt libero ab asperiores odio delectus nostrum id vero deleniti beatae alias earum
+        vel laboriosam, sapiente obcaecati nam, laudantium porro unde fugit. Dignissimos atque beatae eligendi.
       </p>
     </div>
-  </BackgroundPicture>
+  </BackgroundImage>
 </Layout>

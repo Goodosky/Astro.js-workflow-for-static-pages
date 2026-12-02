@@ -1,0 +1,145 @@
+---
+/**
+ * Responsive thumbnail that opens the full-size image in a lightbox.
+ * Same `gallery` = images you can swipe between (arrows, keyboard ←/→, swipe).
+ *
+ * Built on native <dialog> (Esc, focus return, inert page) + Embla for swiping, which the
+ * Slider already uses. Without JS the link simply opens the full-size image.
+ */
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"img">, "src" | "width" | "height"> {
+  src: ImageMetadata;
+  alt: string;
+  gallery?: string;
+  /** Rendered size hint for srcset, e.g. "(min-width: 1024px) 50vw, 100vw". */
+  sizes?: string;
+}
+
+const { src, alt, gallery, ...attrs } = Astro.props;
+
+// Optimized full-size version for the lightbox (max 2560px wide).
+const full = await getImage({ src, width: Math.min(src.width, 2560), format: "webp", quality: "high" });
+---
+
+<a
+  href={full.src}
+  class="block"
+  data-lightbox={gallery ?? ""}
+  data-width={full.attributes.width}
+  data-height={full.attributes.height}
+>
+  <Image src={src} alt={alt} {...attrs} />
+</a>
+
+<script>
+  import type { EmblaCarouselType } from "embla-carousel";
+  import closeIcon from "@/assets/icons/close.svg?raw";
+  import prevIcon from "@/assets/icons/arrow-back.svg?raw";
+  import nextIcon from "@/assets/icons/arrow-forward.svg?raw";
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const buttonClass =
+    "absolute z-10 grid size-11 place-items-center rounded-full bg-black/50 text-white hover:bg-black/80 disabled:opacity-30 [&>svg]:size-7";
+
+  let lightbox: ReturnType<typeof createLightbox> | undefined;
+
+  // Embla is loaded on the first click, so pages that only show thumbnails don't download it.
+  const loadEmbla = () => import("embla-carousel").then((module) => module.default);
+
+  /** One <dialog> per page, created on first use. */
+  function createLightbox() {
+    const dialog = document.createElement("dialog");
+    dialog.ariaLabel = "Galeria zdjęć";
+    dialog.className =
+      "m-0 size-full max-h-none max-w-none bg-transparent opacity-0 transition-[opacity,display,overlay] duration-200 transition-discrete backdrop:bg-black/90 open:opacity-100 starting:open:opacity-0";
+    dialog.innerHTML = `
+      <button type="button" class="${buttonClass} top-3 right-3" aria-label="Zamknij" data-close>${closeIcon}</button>
+      <div class="h-full overflow-hidden" data-viewport>
+        <div class="flex h-full touch-pan-y" data-container></div>
+      </div>
+      <button type="button" class="${buttonClass} top-1/2 left-3 -translate-y-1/2 max-sm:hidden" aria-label="Poprzednie zdjęcie" data-prev>${prevIcon}</button>
+      <button type="button" class="${buttonClass} top-1/2 right-3 -translate-y-1/2 max-sm:hidden" aria-label="Następne zdjęcie" data-next>${nextIcon}</button>
+      <p class="pointer-events-none absolute inset-x-0 bottom-0 mb-0! p-4 text-center text-sm text-white" aria-live="polite" data-caption></p>`;
+    document.body.append(dialog);
+
+    const viewport = dialog.querySelector<HTMLElement>("[data-viewport]")!;
+    const container = dialog.querySelector<HTMLElement>("[data-container]")!;
+    const caption = dialog.querySelector<HTMLElement>("[data-caption]")!;
+    const prev = dialog.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const next = dialog.querySelector<HTMLButtonElement>("[data-next]")!;
+    let embla: EmblaCarouselType | undefined;
+    let links: HTMLAnchorElement[] = [];
+    let opener: HTMLAnchorElement | undefined;
+
+    const update = () => {
+      if (!embla) return;
+      const i = embla.selectedScrollSnap();
+      const alt = links[i].querySelector("img")?.alt;
+      caption.textContent = [links.length > 1 && `${i + 1} / ${links.length}`, alt].filter(Boolean).join(" · ");
+    };
+
+    dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close());
+    prev.addEventListener("click", () => embla?.scrollPrev(reducedMotion.matches));
+    next.addEventListener("click", () => embla?.scrollNext(reducedMotion.matches));
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") embla?.scrollPrev(reducedMotion.matches);
+      if (e.key === "ArrowRight") embla?.scrollNext(reducedMotion.matches);
+    });
+    // A click next to the image (not a drag: Embla swallows those) closes the lightbox.
+    dialog.addEventListener("click", (e) => {
+      if (!(e.target as Element).closest("img, button")) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      embla?.destroy();
+      embla = undefined;
+      container.replaceChildren();
+      opener?.focus({ preventScroll: true }); // Safari doesn't focus links on click, so <dialog> can't restore it
+    });
+
+    return async (group: HTMLAnchorElement[], index: number) => {
+      const EmblaCarousel = await loadEmbla();
+      links = group;
+      opener = group[index];
+      container.replaceChildren(
+        ...group.map((link) => {
+          const slide = document.createElement("div");
+          slide.className = "flex min-w-0 shrink-0 basis-full items-center justify-center p-4 sm:px-20 sm:py-16";
+          const img = document.createElement("img");
+          img.src = link.href;
+          img.alt = link.querySelector("img")?.alt ?? "";
+          if (link.dataset.width) img.width = Number(link.dataset.width);
+          if (link.dataset.height) img.height = Number(link.dataset.height);
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.className = "h-auto max-h-full w-auto max-w-full object-contain";
+          slide.append(img);
+          return slide;
+        }),
+      );
+
+      const multiple = group.length > 1;
+      prev.hidden = next.hidden = !multiple;
+      dialog.showModal();
+      embla = EmblaCarousel(viewport, { loop: multiple, watchDrag: multiple, startIndex: index });
+      embla.on("select", update);
+      update();
+    };
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // keep "open in new tab"
+    const link = (e.target as Element).closest<HTMLAnchorElement>("a[data-lightbox]");
+    if (!link) return;
+    e.preventDefault();
+
+    const name = link.dataset.lightbox;
+    const group = name
+      ? [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${CSS.escape(name)}"]`)]
+      : [link];
+    lightbox ??= createLightbox();
+    lightbox(group, group.indexOf(link));
+  });
+</script>

@@ -1,0 +1,94 @@
+---
+import { Image } from "astro:assets";
+import Offcanvas from "@/components/ui/Offcanvas.astro";
+import NavCollapse from "@/components/layout/NavCollapse.astro";
+import Socials from "@/components/layout/Socials.astro";
+import logo from "@/assets/images/logo.png";
+import { site, telHref } from "@/site";
+
+// Nav items live in src/site.ts. The mobile/desktop switch is the `nav` breakpoint in global.css.
+
+/** "/oferta/" and "/oferta" are the same page. */
+const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
+const currentPath = normalize(Astro.url.pathname);
+const isCurrent = (href: string) => normalize(href) === currentPath;
+const linkAttrs = (href: string) => ({ href, "aria-current": isCurrent(href) ? ("page" as const) : undefined });
+---
+
+<!-- Preheader -->
+<div class="bg-dark py-2">
+  <div class="container on-dark">
+    <div class="flex justify-between">
+      <!-- Left -->
+      <div class="flex gap-x-3 sm:gap-x-6">
+        <a href={telHref(site.contact.phone)} class="max-sm:text-sm">{site.contact.phone}</a>
+        <a href={`mailto:${site.contact.email}`} class="max-sm:text-sm">{site.contact.email}</a>
+      </div>
+
+      <!-- Right -->
+      <Socials class="max-sm:hidden" />
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="relative z-50 container flex items-center justify-between py-3">
+  <!-- Logo -->
+  <a class="max-w-[190px]" href="/">
+    <Image src={logo} alt={site.name} width={190} priority />
+  </a>
+
+  <!-- Navmenu -->
+  <nav>
+    <Offcanvas title="Menu" breakpoint="nav">
+      <ul
+        class="flex gap-3 max-nav:flex-col nav:items-center nav:gap-7 [&_a]:text-lg [&_a]:animated-underline [&_a[aria-current=page]]:text-secondary [&_a[aria-current=page]]:after:w-full"
+      >
+        {site.nav.map((item) => {
+          // Megamenu: columns of links
+          if ("columns" in item) {
+            const active = item.columns.some((column) => column.links.some((link) => isCurrent(link.href)));
+            return (
+              <NavCollapse title={item.label} active={active}>
+                <li class="grid gap-x-10 gap-y-5 nav:auto-cols-fr nav:grid-flow-col nav:gap-y-3">
+                  {item.columns.map((column) => (
+                    <div>
+                      <strong class="font-semibold nav:-ml-3">{column.title}:</strong>
+                      <ul class="mt-3 space-y-3">
+                        {column.links.map((link) => (
+                          <li>
+                            <a {...linkAttrs(link.href)}>{link.label}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </li>
+              </NavCollapse>
+            );
+          }
+
+          // Dropdown: a list of links
+          if ("links" in item) {
+            return (
+              <NavCollapse title={item.label} active={item.links.some((link) => isCurrent(link.href))}>
+                {item.links.map((link) => (
+                  <li>
+                    <a {...linkAttrs(link.href)}>{link.label}</a>
+                  </li>
+                ))}
+              </NavCollapse>
+            );
+          }
+
+          // Plain link
+          return (
+            <li>
+              <a {...linkAttrs(item.href)}>{item.label}</a>
+            </li>
+          );
+        })}
+      </ul>
+    </Offcanvas>
+  </nav>
+</header>

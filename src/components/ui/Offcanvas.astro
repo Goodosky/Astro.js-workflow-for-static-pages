@@ -1,0 +1,87 @@
+---
+/**
+ * Below `breakpoint`: a toggler button opens a slide-in panel.
+ * From `breakpoint` up: the toggler disappears and the content renders inline.
+ *
+ * Built on the native Popover API (popovertarget): top layer, Esc and
+ * click-outside to close, focus return. All without our JS.
+ */
+import Close from "@/assets/icons/close.svg";
+import { uid } from "@/lib/uid";
+import { breakpoints, type Breakpoint } from "@/lib/breakpoints";
+
+interface Props {
+  title: string;
+  breakpoint?: Breakpoint;
+  id?: string;
+}
+
+const { title, breakpoint = "lg", id = uid("offcanvas") } = Astro.props;
+
+// Full class names, so Tailwind can find them in the source.
+const hiddenFrom = { md: "md:hidden", lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden", nav: "nav:hidden" }[
+  breakpoint
+];
+const staticFrom = {
+  md: "md:offcanvas-static",
+  lg: "lg:offcanvas-static",
+  xl: "xl:offcanvas-static",
+  "2xl": "2xl:offcanvas-static",
+  nav: "nav:offcanvas-static",
+}[breakpoint];
+---
+
+<!-- The default icon needs a label; a custom toggler is labelled by its own text. -->
+<button
+  type="button"
+  class={hiddenFrom}
+  popovertarget={id}
+  aria-label={Astro.slots.has("toggler") ? undefined : "Przełącz menu"}
+>
+  <slot name="toggler">
+    <span class="block space-y-2 p-2">
+      <span class="block h-0.5 w-8 bg-dark"></span>
+      <span class="block h-0.5 w-8 bg-dark"></span>
+      <span class="block h-0.5 w-8 bg-dark"></span>
+    </span>
+  </slot>
+</button>
+
+<div
+  id={id}
+  popover
+  data-offcanvas={`(width >= ${breakpoints[breakpoint]})`}
+  class:list={[
+    "fixed inset-y-0 right-0 left-auto m-0 hidden h-dvh max-h-none w-80 max-w-full flex-col overflow-y-auto bg-white px-5 shadow-2xl open:flex",
+    "translate-x-full transition-[translate,display,overlay] transition-discrete duration-300 open:translate-x-0 starting:open:translate-x-full",
+    "backdrop:bg-neutral-900/50",
+    staticFrom,
+  ]}
+>
+  <div class:list={["mb-5 flex items-center justify-between border-b border-neutral-200 pt-4 pb-3", hiddenFrom]}>
+    <span class="font-header text-2xl font-bold text-header">{title}</span>
+
+    <button
+      type="button"
+      popovertarget={id}
+      popovertargetaction="hide"
+      autofocus
+      class="size-9 shrink-0 rounded-sm bg-zinc-100 text-zinc-700 flex-center"
+      aria-label="Zamknij"
+    >
+      <Close class="size-7" />
+    </button>
+  </div>
+
+  <slot />
+</div>
+
+<script>
+  // Close an open offcanvas when the viewport grows past its breakpoint.
+  for (const panel of document.querySelectorAll<HTMLElement>("[data-offcanvas]")) {
+    const desktop = matchMedia(panel.dataset.offcanvas!);
+    desktop.addEventListener("change", () => {
+      if (desktop.matches && panel.matches(":popover-open")) panel.hidePopover();
+    });
+  }
+</script>

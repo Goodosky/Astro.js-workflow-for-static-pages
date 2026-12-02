@@ -1,0 +1,82 @@
+---
+/**
+ * Contact form. Posts to `site.formAction` (src/site.ts): a static site needs an external form backend
+ * (Formspree, Web3Forms, Netlify Forms, a WordPress endpoint…).
+ *
+ * With JS it sends in the background and shows a success/error message under the form; without JS it is
+ * a normal form post. Any 2xx response counts as success.
+ */
+import { site } from "@/site";
+// Form styles match the markup of the "HTML Forms" WordPress plugin (hf-form / hf-message classes).
+import "@/assets/styles/contact-form.css";
+
+interface Props {
+  class?: string;
+}
+---
+
+<form
+  action={site.formAction}
+  method="post"
+  class:list={["hf-form max-w-3xl", Astro.props.class]}
+  data-contact-form
+  data-error={`Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz na ${site.contact.email}.`}
+>
+  <div class="grid gap-5 sm:grid-cols-2 sm:gap-12">
+    <div>
+      <label for="name">Imię i&nbsp;nazwisko</label>
+      <input type="text" id="name" name="name" autocomplete="name" required>
+    </div>
+    <div>
+      <label for="email">Adres e-mail</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+    </div>
+    <div class="sm:col-span-2">
+      <label for="message">Wiadomość</label>
+      <textarea id="message" name="message" required></textarea>
+    </div>
+  </div>
+  <p class="mt-4 text-sm">
+    <b>{site.name}</b>. Dane wpisane w&nbsp;formularzu kontaktowym będą przetwarzane w&nbsp;celu udzielenia odpowiedzi
+    zgodnie z
+    <a href="/polityka-prywatnosci/" class="font-bold">polityką prywatności</a>.
+  </p>
+  <button type="submit" class="mt-4 btn-primary sm:mt-6 sm:px-10 sm:py-3 sm:text-lg">Wyślij wiadomość</button>
+  <p class="hf-message" role="status" hidden data-form-status></p>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-contact-form]")) {
+    const status = form.querySelector<HTMLElement>("[data-form-status]")!;
+    const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+
+    const show = (type: "success" | "error", text: string) => {
+      status.className = `hf-message hf-message-${type}`;
+      status.textContent = text;
+      status.hidden = false;
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submit.disabled = true;
+      status.hidden = true;
+      try {
+        // An empty action would post back to this (static) page.
+        if (!form.getAttribute("action")) throw new Error("Set `formAction` in src/site.ts");
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        form.reset();
+        show("success", "Dziękujemy! Wiadomość została wysłana.");
+      } catch (error) {
+        console.error(error);
+        show("error", form.dataset.error!);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

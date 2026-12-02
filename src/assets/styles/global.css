@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+/* --- THEME (replaces tailwind.config.cjs) --- */
+@theme {
+  --color-primary: #86add3;
+  --color-secondary: #255a8c;
+  --color-dark: #0a082b;
+  --color-light: #f9f9f9;
+
+  /* Text colors */
+  --color-header: #000;
+  --color-light-header: #fff;
+  --color-text: #4d5154;
+  --color-light-text: #eee;
+
+  /* 1475px; container = 1475px - 2*6rem = 1283px (like in Figma).
+     Keep in sync with src/lib/breakpoints.ts */
+  --breakpoint-2xl: 92.1875rem;
+
+  /* Where the header switches from the mobile menu to the desktop nav. Creates the `nav:` and
+     `max-nav:` variants used by Header, Offcanvas and NavCollapse. Keep in sync with src/lib/breakpoints.ts */
+  --breakpoint-nav: 64rem;
+}
+
+/* Fonts come from the Astro Fonts API (astro.config.mjs → <Font /> in Layout) */
+@theme inline {
+  --font-header: var(--font-manrope), sans-serif;
+  --font-text: var(--font-manrope), sans-serif;
+}
+
+/* Container: centered, with responsive padding (v4 has no container config) */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+  @variant sm {
+    padding-inline: 2rem;
+  }
+  @variant xl {
+    padding-inline: 3rem;
+  }
+  @variant 2xl {
+    padding-inline: 6rem;
+  }
+}
+
+/* Cross-fade between pages on navigation (no JS). Browsers without support just load the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* --- BASE STYLES --- */
+@layer base {
+  html {
+    /* Light-only design: keeps the page canvas, form controls and scrollbars light in OS dark mode */
+    color-scheme: light;
+
+    /* Smooth in-page anchors, unless the user prefers less motion */
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+      interpolate-size: allow-keywords; /* lets <details> animate to height: auto */
+    }
+  }
+
+  /* Animated open/close for every <details> (Collapse, NavCollapse). Needs interpolate-size above;
+     where it's missing (or with reduced motion) they just open instantly. */
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
+  /* Lock page scroll while a modal <dialog> or the offcanvas is open */
+  html:has(dialog:modal, [data-offcanvas]:popover-open) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-white text-text font-text antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    /* No `!` needed: in Tailwind 4, text-* sizes read the line-height set by leading-*,
+       and without it a `leading-*` class on the element can still override this. */
+    @apply text-header font-header mb-[0.4em] leading-[130%] tracking-[-0.7px];
+  }
+
+  h1 {
+    @apply text-4xl sm:text-5xl;
+  }
+
+  h2 {
+    @apply text-[1.8rem] sm:text-[2.375rem];
+  }
+
+  h3 {
+    @apply text-lg;
+  }
+
+  p,
+  .text {
+    @apply font-normal text-[1rem] xl:text-[1.0625rem] leading-[170%] lg:tracking-[0.51px] mb-[1em];
+  }
+
+  a {
+    @apply text-dark hover:text-secondary;
+  }
+
+  b,
+  strong {
+    @apply text-black;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  /* Astro responsive images (image.layout in astro.config.mjs) */
+  img[data-astro-image="full-width"] {
+    width: 100%;
+  }
+}
+
+/* --- COMPONENTS --- */
+/* Button colors pass WCAG AA (4.5:1) with the demo palette; re-check when you change the theme. */
+@utility btn {
+  /* Base styles for btn (like in Bootstrap) */
+  @apply inline-block px-6 py-2 font-medium transition-colors duration-200 cursor-pointer w-fit;
+}
+
+@utility btn-primary {
+  @apply btn text-dark bg-primary hover:bg-secondary hover:text-white;
+}
+
+@utility btn-secondary {
+  @apply btn text-white bg-secondary hover:bg-primary hover:text-dark;
+}
+
+/* Light text on dark backgrounds. Usage: <div class="container on-dark">
+   Buttons (.btn-*) keep their own colors. */
+@utility on-dark {
+  @apply text-light-text;
+  @apply [&_:is(h1,h2,h3,h4,h5,h6)]:text-light-header;
+  @apply [&_a:not([class*=btn-])]:text-white [&_a:not([class*=btn-]):hover]:text-primary;
+  @apply [&_.animated-underline]:after:bg-white;
+  @apply [&_:is(b,strong)]:text-white;
+}
+
+/* --- UTILITIES --- */
+@utility animated-underline {
+  @apply relative after:w-0 hover:after:w-full after:absolute after:bottom-0 after:left-0 after:h-px after:bg-dark after:transition-all after:ease-out after:duration-200;
+}
+
+@utility row {
+  @apply grid items-center gap-10 lg:gap-x-20;
+}
+
+@utility flex-center {
+  @apply flex items-center justify-center;
+}
+
+@utility link-stretched {
+  /* like in Bootstrap */
+  @apply after:content-[''] after:absolute after:inset-0;
+}
+
+@utility inset-center {
+  @apply absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2;
+}
+
+/* Used by Offcanvas.astro: above its breakpoint the offcanvas becomes a normal element */
+@utility offcanvas-static {
+  position: static;
+  display: block;
+  translate: none;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: none;
+}

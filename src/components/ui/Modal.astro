@@ -1,0 +1,51 @@
+---
+/**
+ * Modal built on native <dialog>: focus trap, Esc to close, inert page behind,
+ * top layer and ::backdrop all come from the browser. Opening/closing uses
+ * Invoker Commands (commandfor/command), so it works without our JS.
+ */
+import Close from "@/assets/icons/close.svg";
+import { uid } from "@/lib/uid";
+
+interface Props {
+  title: string;
+  id?: string;
+}
+
+const { title, id = uid("modal") } = Astro.props;
+---
+
+<button type="button" commandfor={id} command="show-modal">
+  <slot name="toggler">
+    <span class="btn-primary">{title}</span>
+  </slot>
+</button>
+
+<dialog
+  id={id}
+  closedby="any"
+  aria-labelledby={`${id}-title`}
+  class="m-auto max-h-[95dvh] w-[min(90%,800px)] scale-95 overflow-y-auto bg-white opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-200 backdrop:bg-neutral-900/50 open:scale-100 open:opacity-100 starting:open:scale-95 starting:open:opacity-0"
+>
+  <div class="flex items-center bg-dark p-4 on-dark">
+    <h2 id={`${id}-title`} class="mb-0 w-full text-2xl">{title}</h2>
+
+    <button
+      type="button"
+      commandfor={id}
+      command="close"
+      class="size-9 shrink-0 rounded-sm bg-zinc-100 text-zinc-700 flex-center"
+      aria-label="Zamknij"
+    >
+      <Close class="size-7" />
+    </button>
+  </div>
+
+  <div class="p-4">
+    <slot />
+  </div>
+</dialog>
+
+<script>
+  import "@/lib/dialog";
+</script>

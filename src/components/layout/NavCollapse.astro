@@ -1,0 +1,94 @@
+---
+/**
+ * Nav dropdown / megamenu item. Must be placed inside a <ul>.
+ * Mobile: accordion (native <details>, one open at a time).
+ * Desktop (from the `nav` breakpoint in global.css): opens on hover, click and keyboard; closes on Esc / click outside.
+ * A dropdown that would stick out of the viewport is shifted back in, so wide megamenus need no manual offsets.
+ */
+import NavArrowDown from "@/assets/icons/nav-arrow-down.svg";
+import { breakpoints } from "@/lib/breakpoints";
+
+interface Props {
+  title: string;
+  /** Highlights the toggle when one of its links is the current page. */
+  active?: boolean;
+  /** Extra classes for the dropdown panel. */
+  class?: string;
+}
+
+const { title, active = false, class: className } = Astro.props;
+---
+
+<li class="relative">
+  <details name="nav-collapse" class="group" data-nav-collapse={`(width >= ${breakpoints.nav})`}>
+    <summary
+      class:list={[
+        "flex w-full list-none items-center justify-between gap-x-1 [&::-webkit-details-marker]:hidden",
+        active && "text-secondary",
+      ]}
+    >
+      {title}
+      <NavArrowDown class="w-6 transition-transform duration-300 group-open:-rotate-180 nav:w-5" />
+    </summary>
+
+    <div
+      class:list={[
+        "nav:absolute nav:top-full nav:-left-7 nav:z-10 nav:*:w-max nav:*:px-7 nav:*:py-5 nav:*:shadow-2xl",
+        className,
+      ]}
+      data-nav-panel
+    >
+      <ul
+        class="mt-3 grid list-outside gap-x-8 gap-y-3 rounded-sm border border-zinc-300 bg-white p-2 *:whitespace-nowrap [&_a]:text-[15px]! marker:[&_li]:text-primary marker:[&_li]:content-['▸__'] max-nav:[&_li]:ml-2"
+      >
+        <slot />
+      </ul>
+    </div>
+  </details>
+</li>
+
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>("details[data-nav-collapse]");
+  const VIEWPORT_MARGIN = 16; // px kept free between a dropdown and the edge of the screen
+
+  for (const menu of menus) {
+    const desktop = matchMedia(menu.dataset.navCollapse!);
+    const panel = menu.querySelector<HTMLElement>("[data-nav-panel]")!;
+    const isDesktopMouse = (e: PointerEvent) => desktop.matches && e.pointerType === "mouse";
+
+    menu.addEventListener("pointerenter", (e) => {
+      if (isDesktopMouse(e)) menu.open = true;
+    });
+    menu.addEventListener("pointerleave", (e) => {
+      if (isDesktopMouse(e)) menu.open = false;
+    });
+    // With a mouse on desktop, hover controls it; don't let a click close it under the cursor.
+    menu.querySelector("summary")!.addEventListener("click", (e) => {
+      if (e instanceof PointerEvent && isDesktopMouse(e)) e.preventDefault();
+    });
+
+    // Keep the open dropdown inside the viewport (wide megamenus near the right edge).
+    menu.addEventListener("toggle", () => {
+      panel.style.translate = "";
+      if (!menu.open || !desktop.matches) return;
+      const { left, right } = panel.getBoundingClientRect();
+      const maxRight = document.documentElement.clientWidth - VIEWPORT_MARGIN;
+      let shift = right > maxRight ? maxRight - right : 0;
+      if (left + shift < VIEWPORT_MARGIN) shift = VIEWPORT_MARGIN - left;
+      if (shift) panel.style.translate = `${shift}px`;
+    });
+  }
+
+  // Close on click outside / Escape.
+  document.addEventListener("click", ({ target }) => {
+    for (const menu of menus) if (menu.open && !menu.contains(target as Node)) menu.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    for (const menu of menus) {
+      if (!menu.open) continue;
+      menu.open = false;
+      menu.querySelector("summary")!.focus();
+    }
+  });
+</script>

@@ -1,0 +1,28 @@
+/* Contact form styles, imported by src/components/ui/ContactForm.astro.
+   Class names (hf-form, hf-message) match the "HTML Forms" WordPress plugin markup. */
+@reference "./global.css";
+
+.hf-message {
+  @apply block mt-5 text-base px-3 py-1;
+}
+
+.hf-message-success {
+  @apply bg-green-700 text-green-50;
+}
+
+.hf-message-error {
+  @apply bg-red-100 text-red-700;
+}
+
+.hf-form label {
+  @apply mb-1 block text-lg text-neutral-900;
+}
+
+.hf-form input,
+.hf-form textarea {
+  @apply w-full bg-light p-3 border border-neutral-200;
+}
+
+.hf-form textarea {
+  @apply h-72 sm:h-60;
+}
