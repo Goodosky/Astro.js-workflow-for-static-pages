@@ -13,7 +13,7 @@ Astro 7 + Tailwind CSS 4. No UI framework: components are `.astro` files, and in
 👉 One file for per-client data (`src/site.ts`): name, URL, contact details, social links, navigation, form endpoint
 👉 Contact form with background sending, and a privacy policy page skeleton (RODO)
 👉 Instant page loads: links are prerendered on hover (Speculation Rules) and pages cross-fade (View Transitions), no JS
-👉 Formatting and linting with [Biome](https://biomejs.dev), including Tailwind class sorting, checked on GitHub Actions
+👉 Formatting and linting with [Biome](https://biomejs.dev), including Tailwind class sorting, checked by Lefthook git hooks
 
 ## Commands
 
@@ -247,7 +247,7 @@ import demoImg from "@images/demo-img.jpg";
 [Biome](https://biomejs.dev) formats and lints `.astro`, `.ts`, `.css`, `.json` and `.md` files (config: `biome.json`). It also sorts Tailwind classes in the same order as Prettier's Tailwind plugin, using your theme from `global.css`.
 
 - `npm run fix` formats everything and sorts classes. `npm run check` only reports.
-- GitHub Actions (`.github/workflows/check.yml`) runs Biome, `astro check` and the build on every push to `main` and every pull request.
+- Git hooks ([Lefthook](https://lefthook.dev), config: `lefthook.yml`, installed by `npm install`): `pre-commit` runs Biome on staged files and re-stages the fixes; `pre-push` runs `biome ci`, `astro check` and the build. Skip once with `--no-verify`.
 - VS Code: install the recommended extensions (Astro, Biome, Tailwind CSS IntelliSense). `.vscode/settings.json` already makes Biome the formatter, formats on save and sorts classes on save.
 
 Biome's support for `.astro` templates is marked experimental (`html.experimentalFullSupportEnabled`). It works on this repo, but complex `{…}` expressions in templates are sometimes indented oddly.

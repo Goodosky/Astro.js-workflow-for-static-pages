@@ -1,0 +1,19 @@
+# Git hooks, installed by `npm install` (the `prepare` script runs `lefthook install`).
+# Skip once with `git commit --no-verify` / `git push --no-verify`, or `LEFTHOOK=0`.
+# Schema: https://lefthook.dev/configuration/
+
+# Format and lint staged files, sort Tailwind classes, and re-stage the fixes.
+pre-commit:
+  jobs:
+    - name: biome
+      glob: "*.{astro,ts,js,mjs,css,json,md}"
+      run: npx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+
+# Before anything leaves the machine: full Biome check, `astro check` and the build.
+pre-push:
+  jobs:
+    - name: biome
+      run: npx biome ci .
+    - name: build
+      run: npm run build
