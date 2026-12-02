@@ -15,6 +15,25 @@ Astro 7 + Tailwind CSS 4. No UI framework: components are `.astro` files, and in
 👉 Instant page loads: links are prerendered on hover (Speculation Rules) and pages cross-fade (View Transitions), no JS
 👉 Formatting and linting with [Biome](https://biomejs.dev), including Tailwind class sorting, checked by Lefthook git hooks
 
+## Project structure
+
+```
+src/
+├── site.ts               # per-client data: name, URL, contact, socials, nav, form endpoint
+├── pages/                # one file per route
+├── layouts/Layout.astro  # <head>, SEO tags, header and footer
+├── components/
+│   ├── layout/           # Header, Footer, NavCollapse, Socials
+│   └── ui/               # Collapse, Modal, Offcanvas, Slider, Lightbox, BackgroundImage, ContactForm
+├── lib/                  # small TS helpers: breakpoints, uid, dialog polyfill
+└── assets/
+    ├── icons/            # SVG icons, imported as components
+    ├── images/           # imported images, optimized at build; demo/ is only for demo.astro
+    └── styles/           # global.css (Tailwind theme and base styles), contact-form.css
+```
+
+Import anything under `src/` through the `@/` alias, e.g. `import Modal from "@/components/ui/Modal.astro";`.
+
 ## Commands
 
 Requires Node 22.12+.
@@ -37,7 +56,7 @@ Docs: https://docs.astro.build
 3. **Fonts**: set the font in `astro.config.mjs` → `fonts`. Fonts are downloaded at build time and served from your own domain. To change the font, change `name` (any [Fontsource](https://fontsource.org) font), then update the `cssVariable` used in `global.css` and in `<Font />` in `src/layouts/Layout.astro`.
 4. **Base styles**: adjust headings, paragraphs and buttons in `src/assets/styles/global.css`. Button colors pass WCAG AA contrast with the demo palette; re-check them when you change colors.
 5. **Privacy policy**: fill in the placeholders in `src/pages/polityka-prywatnosci.astro` (linked from the footer and the contact form).
-6. **Demo**: see `src/pages/demo.astro` for how every component works. Delete it before going live.
+6. **Demo**: see `src/pages/demo.astro` for how every component works. Delete it and `src/assets/images/demo/` before going live.
 
 ## Pages and SEO
 
@@ -72,13 +91,13 @@ The header switches from the mobile menu to the desktop nav at the `nav` breakpo
 
 ```astro
 ---
-import ContactForm from "@components/ContactForm.astro";
+import ContactForm from "@/components/ui/ContactForm.astro";
 ---
 
 <ContactForm />
 ```
 
-A static site can't receive form posts itself: set `formAction` in `src/site.ts` to a form backend (Formspree, Web3Forms, Netlify Forms, a WordPress endpoint…). The form is sent in the background and a success or error message appears under it; without JS it is a normal form post. Any 2xx response counts as success. Styles are in `src/assets/styles/hf-form.css`.
+A static site can't receive form posts itself: set `formAction` in `src/site.ts` to a form backend (Formspree, Web3Forms, Netlify Forms, a WordPress endpoint…). The form is sent in the background and a success or error message appears under it; without JS it is a normal form post. Any 2xx response counts as success. Styles are in `src/assets/styles/contact-form.css`.
 
 ## Images
 
@@ -87,7 +106,7 @@ Use Astro's built-in `<Image />` and `<Picture />`. Put images in `src/assets/im
 ```astro
 ---
 import { Image, Picture } from "astro:assets";
-import demoImg from "@images/demo-img.jpg";
+import demoImg from "@/assets/images/demo/demo-img.jpg";
 ---
 
 <!-- srcset + sizes are generated automatically (image.layout: "constrained" in astro.config.mjs) -->
@@ -107,8 +126,8 @@ Docs: https://docs.astro.build/en/guides/images/
 
 ```astro
 ---
-import BackgroundImage from "@components/BackgroundImage.astro";
-import bgImg from "@images/bg-img.jpg";
+import BackgroundImage from "@/components/ui/BackgroundImage.astro";
+import bgImg from "@/assets/images/demo/bg-img.jpg";
 ---
 
 <BackgroundImage src={bgImg} overlay>
@@ -120,11 +139,11 @@ This renders a real `<img>` with `srcset` behind the content, so only the size t
 
 ## Icons
 
-Icons are plain `.svg` files in `src/icons/`, imported as components ([Astro SVG components](https://docs.astro.build/en/guides/images/#svg-components)). The SVG is inlined into the HTML, so it inherits `currentColor` and can be sized with Tailwind classes.
+Icons are plain `.svg` files in `src/assets/icons/`, imported as components ([Astro SVG components](https://docs.astro.build/en/guides/images/#svg-components)). The SVG is inlined into the HTML, so it inherits `currentColor` and can be sized with Tailwind classes.
 
 ```astro
 ---
-import Facebook from "@icons/facebook.svg";
+import Facebook from "@/assets/icons/facebook.svg";
 ---
 
 <Facebook class="size-8 text-primary" />
@@ -133,11 +152,11 @@ import Facebook from "@icons/facebook.svg";
 <Facebook size={32} />
 ```
 
-To add an icon, find it on [Iconify](https://icon-sets.iconify.design/) (or any other source), download the SVG into `src/icons/`, and make sure it uses `currentColor` for its fill or stroke. Keep `width="1em" height="1em"` so it scales with the font size by default.
+To add an icon, find it on [Iconify](https://icon-sets.iconify.design/) (or any other source), download the SVG into `src/assets/icons/`, and make sure it uses `currentColor` for its fill or stroke. Keep `width="1em" height="1em"` so it scales with the font size by default.
 
 ## Components
 
-> Every component is a plain `.astro` file in `src/components/`. Edit it freely.
+> Every component is a plain `.astro` file: site chrome (header, footer, nav, social links) in `src/components/layout/`, reusable building blocks in `src/components/ui/`. Edit them freely.
 > A component's `<script>` is bundled only into pages that use that component.
 
 ### Collapse / accordion
@@ -146,7 +165,7 @@ Native `<details>`: works without JavaScript and is accessible by default. Colla
 
 ```astro
 ---
-import Collapse from "@components/Collapse.astro";
+import Collapse from "@/components/ui/Collapse.astro";
 ---
 
 <Collapse title="Single collapse">content here</Collapse>
@@ -161,7 +180,7 @@ Native `<dialog>`. The browser handles the focus trap, Esc, the backdrop and mak
 
 ```astro
 ---
-import Modal from "@components/Modal.astro";
+import Modal from "@/components/ui/Modal.astro";
 ---
 
 <Modal title="Modal title">
@@ -178,7 +197,7 @@ Below `breakpoint`, a toggler opens a slide-in panel (native Popover API: Esc an
 
 ```astro
 ---
-import Offcanvas from "@components/Offcanvas.astro";
+import Offcanvas from "@/components/ui/Offcanvas.astro";
 ---
 
 <Offcanvas title="Menu" breakpoint="lg">
@@ -214,7 +233,7 @@ The header builds these from `site.nav` (see [Navigation](#navigation)), so usua
 
 ```astro
 ---
-import Slider from "@components/Slider.astro";
+import Slider from "@/components/ui/Slider.astro";
 ---
 
 <Slider perView={3} options={{ loop: false }}>
@@ -235,8 +254,8 @@ Native `<dialog>` plus Embla (the same library as the slider) for swiping. No ex
 
 ```astro
 ---
-import Lightbox from "@components/Lightbox.astro";
-import demoImg from "@images/demo-img.jpg";
+import Lightbox from "@/components/ui/Lightbox.astro";
+import demoImg from "@/assets/images/demo/demo-img.jpg";
 ---
 
 <Lightbox src={demoImg} alt="" gallery="gallery_name" sizes="(min-width: 640px) 50vw, 100vw" />

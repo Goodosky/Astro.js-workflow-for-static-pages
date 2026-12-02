@@ -1,5 +1,5 @@
-/* Styles for the "HTML Forms" WordPress plugin. Import where needed:
-   import "@styles/hf-form.css"; */
+/* Contact form styles, imported by src/components/ui/ContactForm.astro.
+   Class names (hf-form, hf-message) match the "HTML Forms" WordPress plugin markup. */
 @reference "./global.css";
 
 .hf-message {

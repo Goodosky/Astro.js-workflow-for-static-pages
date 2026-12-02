@@ -4,8 +4,8 @@
  * top layer and ::backdrop all come from the browser. Opening/closing uses
  * Invoker Commands (commandfor/command), so it works without our JS.
  */
-import Close from "@icons/close.svg";
-import { uid } from "@lib/uid";
+import Close from "@/assets/icons/close.svg";
+import { uid } from "@/lib/uid";
 
 interface Props {
   title: string;
@@ -47,5 +47,5 @@ const { title, id = uid("modal") } = Astro.props;
 </dialog>
 
 <script>
-  import "@scripts/dialog";
+  import "@/lib/dialog";
 </script>
